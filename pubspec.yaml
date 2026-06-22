@@ -40,6 +40,7 @@ dependencies:
   shared_preferences: ^2.3.3
   network_info_plus: ^6.0.0
   crypto: ^3.0.3
+  flex_color_scheme: ^8.4.0
 
 dev_dependencies:
   flutter_test:

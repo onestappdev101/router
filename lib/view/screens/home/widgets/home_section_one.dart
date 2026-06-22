@@ -46,6 +46,12 @@ class WifiCard extends StatelessWidget {
     return Column(
       children: [
         InfoTile(
+          label: 'Wireless Radio',
+          value: wifi.wirelessRadio == true ? 'On' : 'Off',
+          icon: Icons.radio_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
           label: AppStrings.ssidLabel,
           value: wifi.ssid ?? '—',
           icon: Icons.wifi_rounded,
@@ -79,6 +85,37 @@ class WifiCard extends StatelessWidget {
           label: AppStrings.channelLabel,
           value: wifi.channel != null ? 'Ch. ${wifi.channel}' : '—',
           icon: Icons.bar_chart_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'Mode',
+          value: wifi.mode ?? '—',
+          icon: Icons.settings_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'Channel Width',
+          value: wifi.channelWidth ?? '—',
+          icon: Icons.swap_horiz_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'Max Tx Rate',
+          value: wifi.maxTxRate ?? '—',
+          icon: Icons.speed_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'MAC Address',
+          value: wifi.wirelessMac ?? '—',
+          icon: Icons.fingerprint_rounded,
+          isMonoValue: true,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'WDS Status',
+          value: wifi.wdsStatus ?? '—',
+          icon: Icons.hub_rounded,
         ),
         const SizedBox(height: AppSpacing.sm),
         _EditWifiButton(ssid: wifi.ssid ?? ''),

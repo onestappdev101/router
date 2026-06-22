@@ -1,3 +1,11 @@
+import 'package:onest_router_solution/data/models/wireless_settings_model.dart';
+import 'package:onest_router_solution/data/models/wireless_security_model.dart';
+import 'package:onest_router_solution/data/models/wireless_mac_filter_model.dart';
+import 'package:onest_router_solution/data/models/wireless_advanced_model.dart';
+import 'package:onest_router_solution/data/models/wireless_station_entry.dart';
+import 'package:onest_router_solution/data/models/wan_config_model.dart';
+import 'package:onest_router_solution/data/models/lan_config_model.dart';
+import 'package:onest_router_solution/data/models/mac_clone_model.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -10,6 +18,9 @@ import 'package:onest_router_solution/data/models/session_model.dart';
 import 'package:onest_router_solution/data/models/wan_info_model.dart';
 import 'package:onest_router_solution/data/models/wifi_info_model.dart';
 import 'package:onest_router_solution/data/services/dio_client.dart';
+import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
+import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
+import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
 
 /// Driver for Huawei ONT/HG routers — commonly deployed by ISPs in Bangladesh.
 ///
@@ -290,9 +301,7 @@ class HuaweiDriver implements RouterDriver {
   }
 
   bool _isNetworkError(DioException e) {
-    return e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.receiveTimeout ||
-        e.type == DioExceptionType.connectionError;
+    return e.type != DioExceptionType.badResponse;
   }
 
   // ---------------------------------------------------------------------------
@@ -306,6 +315,12 @@ class HuaweiDriver implements RouterDriver {
         channel: '6',
         band: '2.4GHz',
         enabled: true,
+        mode: '11bgn mixed',
+        channelWidth: '20MHz',
+        maxTxRate: '300Mbps',
+        wirelessMac: 'DE:AD:BE:EF:00:11',
+        wdsStatus: 'Disabled',
+        wirelessRadio: true,
       );
 
   WanInfoModel _demoWanInfo() => const WanInfoModel(
@@ -316,6 +331,16 @@ class HuaweiDriver implements RouterDriver {
         connectionType: 'PPPoE',
         connected: true,
         uptime: '10d 5h 00m',
+        lanMac: 'DE:AD:BE:EF:00:10',
+        lanIp: '192.168.100.1',
+        lanSubnetMask: '255.255.255.0',
+        hardwareVersion: 'HG8245H5 v1',
+        wanMac: 'DE:AD:BE:EF:00:12',
+        subnetMask: '255.255.255.255',
+        bytesReceived: '410,290,100 Bytes',
+        bytesSent: '92,104,300 Bytes',
+        packetsReceived: '284,910 Packets',
+        packetsSent: '103,420 Packets',
       );
 
   List<ConnectedDeviceModel> _demoClients() => const [
@@ -334,4 +359,171 @@ class HuaweiDriver implements RouterDriver {
           isOnline: false,
         ),
       ];
+
+  @override
+  Future<WanConfigModel> getWanConfig(String baseUrl, SessionModel session) async {
+    return const WanConfigModel(
+      ipAddress: '192.168.1.100',
+      subnetMask: '255.255.255.0',
+      gateway: '192.168.1.1',
+      mtu: 1500,
+      useStaticDns: false,
+      primaryDns: '8.8.8.8',
+      secondaryDns: '8.8.4.4',
+      hostName: 'Simulated-Router',
+    );
+  }
+
+  @override
+  Future<void> saveWanConfig(String baseUrl, SessionModel session, WanConfigModel config) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<LanConfigModel> getLanConfig(String baseUrl, SessionModel session) async {
+    return const LanConfigModel(
+      macAddress: 'BC-D0-74-12-34-56',
+      ipAddress: '192.168.1.1',
+      subnetMaskIndex: 2,
+      customSubnetMask: '255.255.255.0',
+    );
+  }
+
+  @override
+  Future<void> saveLanConfig(String baseUrl, SessionModel session, LanConfigModel config) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<MacCloneModel> getMacClone(String baseUrl, SessionModel session) async {
+    return const MacCloneModel(
+      wanMac: 'BC-D0-74-12-34-57',
+      factoryMac: 'BC-D0-74-12-34-57',
+      pcMac: '00-11-22-33-44-55',
+      wanPortCount: 1,
+    );
+  }
+
+  @override
+  Future<void> saveMacClone(String baseUrl, SessionModel session, String wanMac) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<WirelessSettingsModel> getWirelessSettings(String baseUrl, SessionModel session) async {
+    return const WirelessSettingsModel(
+      ssid: 'Simulated-Wifi',
+      regionIndex: 94,
+      txPowerIndex: 1,
+      channelIndex: 15,
+      modeIndex: 5,
+      chanWidthIndex: 2,
+      rateIndex: 71,
+      broadcastEnabled: true,
+    );
+  }
+
+  @override
+  Future<void> saveWirelessSettings(String baseUrl, SessionModel session, WirelessSettingsModel config) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<WirelessSecurityModel> getWirelessSecurity(String baseUrl, SessionModel session) async {
+    return const WirelessSecurityModel(
+      secTypeIndex: 3,
+      pskSecOpt: 3,
+      pskCipher: 1,
+      password: 'simulated_password',
+      groupKeyUpdatePeriod: 0,
+    );
+  }
+
+  @override
+  Future<void> saveWirelessSecurity(String baseUrl, SessionModel session, WirelessSecurityModel config) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<WirelessMacFilterModel> getWirelessMacFilter(String baseUrl, SessionModel session) async {
+    return const WirelessMacFilterModel(
+      enabled: false,
+      ruleIndex: 1,
+      entries: [
+        MacFilterEntry(macAddress: 'AA-BB-CC-DD-EE-01', description: 'Office Device', enabled: true),
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveWirelessMacFilterRule(String baseUrl, SessionModel session, bool enabled, int ruleIndex) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<void> addWirelessMacFilterEntry(String baseUrl, SessionModel session, MacFilterEntry entry) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<void> deleteWirelessMacFilterEntry(String baseUrl, SessionModel session, String macAddress) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<WirelessAdvancedModel> getWirelessAdvanced(String baseUrl, SessionModel session) async {
+    return const WirelessAdvancedModel(
+      beaconInterval: 100,
+      rtsThreshold: 2346,
+      fragmentationThreshold: 2346,
+      dtimInterval: 1,
+      wmmEnabled: true,
+      shortGiEnabled: true,
+      apIsolationEnabled: false,
+    );
+  }
+
+  @override
+  Future<void> saveWirelessAdvanced(String baseUrl, SessionModel session, WirelessAdvancedModel config) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<List<WirelessStationEntry>> getWirelessStationList(String baseUrl, SessionModel session) async {
+    return const [
+      WirelessStationEntry(macAddress: '84-F3-EB-00-11-22', status: 'WPA2-PSK', packetsSent: 5000, packetsReceived: 6000),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // DHCP (stub – returns defaults)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<DhcpSettingsModel> getDhcpSettings(String baseUrl, SessionModel session) async =>
+      DhcpSettingsModel.defaults();
+
+  @override
+  Future<void> saveDhcpSettings(String baseUrl, SessionModel session, DhcpSettingsModel config) async {}
+
+  @override
+  Future<List<DhcpClientEntry>> getDhcpClientList(String baseUrl, SessionModel session) async =>
+      const [
+        DhcpClientEntry(
+          hostname: 'android-device',
+          macAddress: '00-24-32-B0-68-E9',
+          ipAddress: '192.168.0.101',
+          leaseExpires: '01:58:57',
+        ),
+      ];
+
+  @override
+  Future<List<DhcpReservationEntry>> getDhcpReservations(String baseUrl, SessionModel session) async =>
+      const [];
+
+  @override
+  Future<void> addDhcpReservation(String baseUrl, SessionModel session, DhcpReservationEntry entry) async {}
+
+  @override
+  Future<void> deleteDhcpReservation(String baseUrl, SessionModel session, String macAddress) async {}
 }

@@ -1,0 +1,465 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_text_style.dart';
+import '../../../../provider/controllers/dashboard_controller.dart';
+import '../../../../provider/controllers/home_controller.dart';
+import '../../network/wan_config_screen.dart';
+import '../../network/lan_config_screen.dart';
+import '../../network/mac_clone_screen.dart';
+import '../../wireless/wireless_settings_screen.dart';
+import '../../wireless/wireless_security_screen.dart';
+import '../../wireless/wireless_mac_filter_screen.dart';
+import '../../wireless/wireless_advanced_screen.dart';
+import '../../wireless/wireless_statistics_screen.dart';
+import '../../dhcp/dhcp_settings_screen.dart';
+import '../../dhcp/dhcp_client_list_screen.dart';
+import '../../dhcp/dhcp_address_reservation_screen.dart';
+
+class SidebarDrawer extends StatelessWidget {
+  const SidebarDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboardCtrl = Provider.of<DashboardController>(context);
+    final homeCtrl = Provider.of<HomeController>(context);
+    final router = dashboardCtrl.routerInfo;
+    final session = dashboardCtrl.session;
+
+    return Drawer(
+      backgroundColor: AppColors.surface,
+      child: SafeArea(
+        child: Column(
+          children: [
+            // Drawer Header
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border, width: 1),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: AppColors.primaryGradient,
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.router_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          router?.brand?.toUpperCase() ?? 'ROUTER',
+                          style: AppTextStyle.overline.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          router?.model ?? 'Connected Device',
+                          style: AppTextStyle.heading3.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: AppColors.online,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              session?.baseUrl ?? '192.168.0.1',
+                              style: AppTextStyle.caption.copyWith(
+                                color: AppColors.textSecondary,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Navigation Items
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                children: [
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.dashboard_rounded,
+                    title: 'Dashboard',
+                    isSelected: homeCtrl.currentTabIndex == 0,
+                    onTap: () {
+                      homeCtrl.setTabIndex(0);
+                      Navigator.pop(context);
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.devices_rounded,
+                    title: 'Connected Devices',
+                    isSelected: homeCtrl.currentTabIndex == 1,
+                    onTap: () {
+                      homeCtrl.setTabIndex(1);
+                      Navigator.pop(context);
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.settings_rounded,
+                    title: 'Quick Settings',
+                    isSelected: homeCtrl.currentTabIndex == 2,
+                    onTap: () {
+                      homeCtrl.setTabIndex(2);
+                      Navigator.pop(context);
+                    },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    child: Divider(color: AppColors.divider),
+                  ),
+
+                  // Expandable Network Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: const Icon(
+                        Icons.network_wifi_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Network',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      initiallyExpanded: true,
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.public_rounded,
+                          title: 'WAN Configuration',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const WanConfigScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.lan_rounded,
+                          title: 'LAN Configuration',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const LanConfigScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.copy_rounded,
+                          title: 'MAC Clone',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const MacCloneScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Expandable Wireless Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: const Icon(
+                        Icons.wifi_tethering_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Wireless',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      initiallyExpanded: true,
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.wifi_password_rounded,
+                          title: 'Settings',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const WirelessSettingsScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.security_rounded,
+                          title: 'Security',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                  builder: (_) => const WirelessSecurityScreen()),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.filter_alt_rounded,
+                          title: 'MAC Filtering',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                  builder: (_) => const WirelessMacFilterScreen()),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.tune_rounded,
+                          title: 'Advanced Settings',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                  builder: (_) => const WirelessAdvancedScreen()),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.analytics_rounded,
+                          title: 'Statistics',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                  builder: (_) => const WirelessStatisticsScreen()),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Expandable DHCP Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: const Icon(
+                        Icons.lan_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'DHCP',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.settings_ethernet_rounded,
+                          title: 'DHCP Settings',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const DhcpSettingsScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.devices_rounded,
+                          title: 'Client List',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const DhcpClientListScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.bookmark_added_rounded,
+                          title: 'Address Reservation',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const DhcpAddressReservationScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 1),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.verified_user_rounded,
+                    color: AppColors.textSecondary,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Active Session Secured',
+                    style: AppTextStyle.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.surfaceCard : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+        ),
+        title: Text(
+          title,
+          style: AppTextStyle.label.copyWith(
+            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  Widget _buildDrawerSubItem({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: AppColors.textSecondary,
+        size: 20,
+      ),
+      title: Text(
+        title,
+        style: AppTextStyle.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
+      ),
+      dense: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      onTap: onTap,
+    );
+  }
+}

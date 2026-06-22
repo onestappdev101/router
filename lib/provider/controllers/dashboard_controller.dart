@@ -42,6 +42,7 @@ class DashboardController extends ChangeNotifier {
   String? get firmwareVersion => _firmwareVersion;
   RouterInfoModel? get routerInfo => _routerInfo;
   SessionModel? get session => _session;
+  DashboardRepository? get repository => _repository;
   bool get isWifiPasswordVisible => _isWifiPasswordVisible;
   bool get isRebooting => _isRebooting;
   String? get error => _error;

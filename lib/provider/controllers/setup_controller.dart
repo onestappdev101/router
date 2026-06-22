@@ -143,6 +143,10 @@ class SetupController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void onTextChanged() {
+    notifyListeners();
+  }
+
   Future<void> connect() async {
     await login();
   }

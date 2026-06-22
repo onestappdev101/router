@@ -8,6 +8,17 @@ import 'provider/controllers/setup_controller.dart';
 import 'provider/controllers/dashboard_controller.dart';
 import 'provider/controllers/fallback_controller.dart';
 import 'provider/controllers/onboarding_controller.dart';
+import 'provider/controllers/wan_config_controller.dart';
+import 'provider/controllers/lan_config_controller.dart';
+import 'provider/controllers/mac_clone_controller.dart';
+import 'package:onest_router_solution/provider/controllers/wireless_settings_controller.dart';
+import 'package:onest_router_solution/provider/controllers/wireless_security_controller.dart';
+import 'package:onest_router_solution/provider/controllers/wireless_mac_filter_controller.dart';
+import 'package:onest_router_solution/provider/controllers/wireless_advanced_controller.dart';
+import 'package:onest_router_solution/provider/controllers/wireless_statistics_controller.dart';
+import 'package:onest_router_solution/provider/controllers/dhcp_settings_controller.dart';
+import 'package:onest_router_solution/provider/controllers/dhcp_client_list_controller.dart';
+import 'package:onest_router_solution/provider/controllers/dhcp_reservation_controller.dart';
 import 'view/screens/welcome/welcome_screen.dart';
 import 'view/screens/onboarding/onboarding_screen.dart';
 import 'view/screens/setup/setup_screen.dart';
@@ -33,6 +44,39 @@ void main() {
         ChangeNotifierProvider<OnboardingController>(
           create: (_) => OnboardingController(OnboardingRepository()),
         ),
+        ChangeNotifierProvider<WanConfigController>(
+          create: (_) => WanConfigController(),
+        ),
+        ChangeNotifierProvider<LanConfigController>(
+          create: (_) => LanConfigController(),
+        ),
+        ChangeNotifierProvider<MacCloneController>(
+          create: (_) => MacCloneController(),
+        ),
+        ChangeNotifierProvider<WirelessSettingsController>(
+          create: (_) => WirelessSettingsController(),
+        ),
+        ChangeNotifierProvider<WirelessSecurityController>(
+          create: (_) => WirelessSecurityController(),
+        ),
+        ChangeNotifierProvider<WirelessMacFilterController>(
+          create: (_) => WirelessMacFilterController(),
+        ),
+        ChangeNotifierProvider<WirelessAdvancedController>(
+          create: (_) => WirelessAdvancedController(),
+        ),
+        ChangeNotifierProvider<WirelessStatisticsController>(
+          create: (_) => WirelessStatisticsController(),
+        ),
+        ChangeNotifierProvider<DhcpSettingsController>(
+          create: (_) => DhcpSettingsController(),
+        ),
+        ChangeNotifierProvider<DhcpClientListController>(
+          create: (_) => DhcpClientListController(),
+        ),
+        ChangeNotifierProvider<DhcpReservationController>(
+          create: (_) => DhcpReservationController(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -48,6 +92,7 @@ class MyApp extends StatelessWidget {
       title: 'ONEST Router Solution',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
+ //     theme: FlexThemeData.light(scheme: FlexScheme.mandyRed),
       home: _AppRoot(),
     );
   }

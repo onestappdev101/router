@@ -43,6 +43,12 @@ class AdminCard extends StatelessWidget {
           icon: Icons.system_update_alt_rounded,
         ),
         const DashboardCardDivider(),
+        InfoTile(
+          label: 'Hardware Version',
+          value: ctrl.wanInfo?.hardwareVersion ?? '—',
+          icon: Icons.developer_board_rounded,
+        ),
+        const DashboardCardDivider(),
         _RebootButton(ctrl: ctrl),
         const SizedBox(height: AppSpacing.sm),
         _BackupButton(),

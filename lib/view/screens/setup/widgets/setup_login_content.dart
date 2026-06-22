@@ -60,7 +60,8 @@ class SetupLoginContent extends StatelessWidget {
             child: Column(
               children: [
                 TextField(
-                  onChanged: controller.setUsername,
+                  controller: controller.usernameController,
+                  onChanged: (_) => controller.onTextChanged(),
                   decoration: const InputDecoration(
                     labelText: 'Username',
                     hintText: 'Enter username',
@@ -70,7 +71,8 @@ class SetupLoginContent extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
-                  onChanged: controller.setPassword,
+                  controller: controller.passwordController,
+                  onChanged: (_) => controller.onTextChanged(),
                   obscureText: controller.obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
@@ -127,6 +129,36 @@ class SetupLoginContent extends StatelessWidget {
               ],
             ),
           ),
+          if (controller.authError != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      controller.authError!,
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             width: double.infinity,

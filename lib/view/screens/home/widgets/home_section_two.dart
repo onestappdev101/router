@@ -56,22 +56,52 @@ class InternetCard extends StatelessWidget {
         ),
         const DashboardCardDivider(),
         InfoTile(
-          label: AppStrings.publicIpLabel,
+          label: 'MAC Address',
+          value: wan.wanMac ?? '—',
+          icon: Icons.fingerprint_rounded,
+          isMonoValue: true,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'IP Address',
           value: wan.ipAddress ?? '—',
           icon: Icons.public_rounded,
           isMonoValue: true,
         ),
         const DashboardCardDivider(),
         InfoTile(
-          label: AppStrings.uptimeLabel,
-          value: wan.uptime ?? '—',
-          icon: Icons.timer_outlined,
+          label: 'Subnet Mask',
+          value: wan.subnetMask ?? '—',
+          icon: Icons.grid_3x3_rounded,
+          isMonoValue: true,
         ),
         const DashboardCardDivider(),
         InfoTile(
-          label: 'Connection',
+          label: 'Default Gateway',
+          value: wan.gateway ?? '—',
+          icon: Icons.router_rounded,
+          isMonoValue: true,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'DNS Server',
+          value: wan.dns1 != null
+              ? (wan.dns2 != null ? '${wan.dns1}, ${wan.dns2}' : wan.dns1!)
+              : '—',
+          icon: Icons.dns_rounded,
+          isMonoValue: true,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'Connection Type',
           value: wan.connectionType ?? '—',
           icon: Icons.cable_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.uptimeLabel,
+          value: wan.uptime ?? '—',
+          icon: Icons.timer_outlined,
         ),
         if (wan.downloadSpeed != null) ...[
           const DashboardCardDivider(),
