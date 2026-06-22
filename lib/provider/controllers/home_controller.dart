@@ -1,38 +1,23 @@
-import 'package:flutter/foundation.dart';
-import '../../data/repositories/home_repository.dart';
+import 'package:flutter/material.dart';
+import '../../core/constants/app_state.dart';
 
+/// ViewModel for the Home tab navigation and general app state.
 class HomeController extends ChangeNotifier {
-  final HomeRepository _repository;
+  AppState _state = AppState.idle;
+  int _currentTabIndex = 0;
+  String? _error;
 
-  HomeController(this._repository);
+  AppState get state => _state;
+  int get currentTabIndex => _currentTabIndex;
+  String? get error => _error;
 
-  String _greeting = '';
-  String get greeting => _greeting;
-
-  int _itemCount = 0;
-  int get itemCount => _itemCount;
-
-  List<String> _features = [];
-  List<String> get features => _features;
-
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
-
-  Future<void> loadHomeData() async {
-    _isLoading = true;
+  void setTabIndex(int index) {
+    _currentTabIndex = index;
     notifyListeners();
+  }
 
-    try {
-      _greeting = await _repository.fetchGreeting();
-      _itemCount = await _repository.fetchItemCount();
-      _features = await _repository.fetchFeatures();
-    } catch (e) {
-      _greeting = 'Failed to load data';
-      _features = [];
-      _itemCount = 0;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+  @override
+  void dispose() {
+    super.dispose();
   }
 }

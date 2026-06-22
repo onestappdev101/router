@@ -1,11 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'data/repositories/home_repository.dart';
+import 'core/constants/app_theme.dart';
+import 'data/repositories/setup_repository.dart';
+import 'data/repositories/onboarding_repository.dart';
 import 'provider/controllers/home_controller.dart';
+import 'provider/controllers/setup_controller.dart';
+import 'provider/controllers/dashboard_controller.dart';
+import 'provider/controllers/fallback_controller.dart';
+import 'provider/controllers/onboarding_controller.dart';
+import 'view/screens/welcome/welcome_screen.dart';
+import 'view/screens/onboarding/onboarding_screen.dart';
+import 'view/screens/setup/setup_screen.dart';
 import 'view/screens/home/home_screen.dart';
+import 'view/screens/fallback/fallback_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SetupController>(
+          create: (_) => SetupController(SetupRepository()),
+        ),
+        ChangeNotifierProvider<HomeController>(
+          create: (_) => HomeController(),
+        ),
+        ChangeNotifierProvider<DashboardController>(
+          create: (_) => DashboardController(),
+        ),
+        ChangeNotifierProvider<FallbackController>(
+          create: (_) => FallbackController(),
+        ),
+        ChangeNotifierProvider<OnboardingController>(
+          create: (_) => OnboardingController(OnboardingRepository()),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -13,21 +44,86 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider<HomeController>(
-          create: (_) => HomeController(HomeRepository())..loadHomeData(),
-        ),
-      ],
-      child: MaterialApp(
-        title: 'ONEST Router Solution',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C63FF)),
-          useMaterial3: true,
-        ),
-        home: const HomeScreen(),
-      ),
+    return MaterialApp(
+      title: 'ONEST Router Solution',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.darkTheme,
+      home: _AppRoot(),
     );
+  }
+}
+
+class _AppRoot extends StatefulWidget {
+  @override
+  State<_AppRoot> createState() => _AppRootState();
+}
+
+class _AppRootState extends State<_AppRoot> {
+  bool _showWelcome = true;
+  bool _showOnboarding = false;
+  bool _showSetup = false;
+
+  void _onGetStarted() {
+    setState(() {
+      _showWelcome = false;
+      _showOnboarding = true;
+    });
+  }
+
+  void _onOnboardingComplete() {
+    setState(() {
+      _showOnboarding = false;
+      _showSetup = true;
+    });
+  }
+
+  void _onSetupComplete() {
+    final setupController = Provider.of<SetupController>(context, listen: false);
+    final dashboardController = Provider.of<DashboardController>(context, listen: false);
+    if (setupController.activeSession != null && setupController.routerInfo != null) {
+      dashboardController.setActiveSession(
+        setupController.activeSession!,
+        setupController.routerInfo!,
+      );
+    }
+    setState(() {
+      _showSetup = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final setupController = Provider.of<SetupController>(context);
+    final fallbackController = Provider.of<FallbackController>(context);
+
+    // Propagate errors from SetupController to FallbackController
+    if (setupController.errorCode != null && !fallbackController.hasError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        fallbackController.setError(
+          setupController.errorCode!,
+          customMessage: setupController.errorMessage,
+        );
+      });
+    }
+
+    if (fallbackController.hasError) {
+      return FallbackScreen(
+        onResetSetup: () {
+          setupController.resetSetup();
+          fallbackController.clearError();
+        },
+      );
+    }
+
+    if (_showWelcome) {
+      return WelcomeScreen(onGetStarted: _onGetStarted);
+    }
+    if (_showOnboarding) {
+      return OnboardingScreen(onCompleted: _onOnboardingComplete);
+    }
+    if (_showSetup) {
+      return SetupScreen(onCompleted: _onSetupComplete);
+    }
+    return const HomeScreen();
   }
 }

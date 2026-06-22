@@ -1,52 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../provider/controllers/home_controller.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_colors.dart';
-import 'widgets/home_app_bar.dart';
-import 'widgets/home_section_one.dart';
-import 'widgets/home_section_two.dart';
-import 'widgets/home_section_three.dart';
+import '../../../provider/controllers/home_controller.dart';
+import 'widgets/dashboard_app_bar.dart';
+import 'widgets/dashboard_body.dart';
+import 'widgets/dashboard_bottom_nav.dart';
 
+/// Phase 7 — Unified Router Dashboard.
+/// Pure composition — no logic, state, or navigation here.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<HomeController>(
-      builder: (context, controller, child) {
+      builder: (context, homeCtrl, _) {
         return Scaffold(
-          appBar: HomeAppBar(greeting: controller.greeting),
           backgroundColor: AppColors.background,
-          body: controller.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : const SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      SizedBox(height: AppSpacing.md),
-                      _HomeBody(),
-                      SizedBox(height: AppSpacing.xxl),
-                    ],
-                  ),
-                ),
+          appBar: DashboardAppBar(tabIndex: homeCtrl.currentTabIndex),
+          body: DashboardBody(tabIndex: homeCtrl.currentTabIndex),
+          bottomNavigationBar: DashboardBottomNav(
+            currentIndex: homeCtrl.currentTabIndex,
+            onTap: homeCtrl.setTabIndex,
+          ),
         );
       },
-    );
-  }
-}
-
-class _HomeBody extends StatelessWidget {
-  const _HomeBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<HomeController>();
-    return Column(
-      children: [
-        HomeSectionOne(itemCount: controller.itemCount),
-        const HomeSectionTwo(),
-        HomeSectionThree(features: controller.features),
-      ],
     );
   }
 }

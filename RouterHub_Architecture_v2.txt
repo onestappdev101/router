@@ -1,0 +1,453 @@
+RouterHub
+Mobile App
+System Workflow & Architecture Document
+Version
+2.0 — Architecture Review
+Date
+June 22, 2026
+Status
+Reviewed & Updated
+
+
+Architecture Review Summary
+This document is an updated version of the original System Workflow & Architecture specification. All phases have been reviewed against production readiness criteria. New sections covering edge case handling, error states, and missing subsystems have been incorporated throughout.
+
+Overall Assessment
+VERDICT
+The architecture is structurally sound and follows a clean separation of concerns. The progression from network discovery through driver abstraction is well-designed and scalable. However, several edge cases and failure states were absent from the original specification. These have been addressed in this revision.
+
+Review Findings at a Glance
+Area
+Finding
+Core Pipeline
+Approved — logical and well-sequenced
+Driver Abstraction
+Approved — RouterDriver interface is solid
+Network Discovery
+Revised — hardcoded IPs too narrow; subnet scan added
+Fingerprinting
+Revised — confidence model and priority order added
+Authentication
+Revised — error states, lockout, and CAPTCHA handling added
+Session Management
+Revised — credential storage strategy clarified (Android Keystore)
+Unknown Router Fallback
+Added — was completely missing from original
+Error State Definitions
+Added — all phases now have defined failure outputs
+
+
+Project Goal
+Develop a mobile application capable of detecting, authenticating, and configuring routers from multiple vendors through a unified user interface. The application hides router-specific complexities from users while internally handling different authentication methods, APIs, firmware versions, and configuration workflows.
+
+High-Level Workflow
+User Opens App
+       │
+       ▼
+Network Discovery
+       │
+       ▼
+Router Detection
+       │
+       ▼
+Router Fingerprinting
+       │
+       ▼
+Driver Selection
+       │
+       ▼
+Authentication
+       │
+       ▼
+Session Creation
+       │
+       ▼
+Router Dashboard
+       │
+       ▼
+Configuration Actions
+       │
+       ▼
+Error / Fallback Handler  ← NEW
+
+NEW
+A dedicated Error / Fallback Handler has been added at the tail of the pipeline. Any phase may route to this handler on unrecoverable failure, ensuring the app never silently dead-ends.
+
+
+PHASE 1
+Network Discovery
+REVISED
+
+Objective
+Locate the router on the local network.
+
+Original Process
+	•	Retrieve current network information from Android
+	•	Identify default gateway IP
+	•	Verify gateway accessibility
+	•	Scan common router hostnames
+
+Known Hostname Targets
+192.168.0.1
+192.168.1.1
+10.0.0.1
+tplinkwifi.net
+routerlogin.net
+myfritz.box
+
+ISSUE
+The hardcoded IP list is too narrow. Routers on non-standard subnets (e.g. 10.10.0.1, 172.16.x.x) or ISP-assigned gateways will be missed entirely. Routers in Bangladesh commonly use non-default addressing.
+
+Revised Process
+	•	Retrieve current network information from Android (IP address, subnet mask, gateway)
+	•	Parse the actual default gateway IP from the network interface — this is the primary target
+	•	If the gateway responds, proceed directly to Phase 2
+	•	If the gateway does not respond, fall back to scanning the derived subnet (e.g. if device IP is 192.168.10.45/24, scan 192.168.10.1–254 for open port 80/443/8080)
+	•	Scan known hostnames only as a secondary fallback after subnet scan
+
+Revised Output (Success)
+{ "gateway": "192.168.0.1", "method": "direct_gateway" }
+
+Revised Output (Subnet Fallback)
+{ "gateway": "10.10.0.1", "method": "subnet_scan", "scanned_range": "10.10.0.0/24" }
+
+Failure Output
+{ "success": false, "error": "NO_ROUTER_FOUND", "action": "route_to_fallback_handler" }
+
+PHASE 2
+Router Detection
+APPROVED
+
+Objective
+Determine whether a router is reachable at the discovered address.
+
+Process
+	•	Send HTTP GET request to the gateway address
+	•	Check HTTP response status (200, 301, 302, 401, 403 all indicate a live device)
+	•	Follow redirects if necessary and record the final endpoint URL
+	•	Record the final reachable URL for use in Phase 3
+
+Success Output
+{ "reachable": true, "url": "http://192.168.0.1" }
+
+Failure Output
+{ "reachable": false, "error": "CONNECTION_TIMEOUT", "action": "route_to_fallback_handler" }
+
+
+PHASE 3
+Router Fingerprinting
+REVISED
+
+Objective
+Identify the router brand, model, and firmware version using available signals.
+
+Detection Sources
+Signal Source
+Example
+HTTP Response Headers
+Server: TP-LINK
+Login Page HTML Title
+<title>TP-Link Wireless Router</title>
+API Response Body
+{ "model": "Archer AX73" }
+Device Signature Database
+{ "vendor": "TP-Link", "firmware": "AX-Series" }
+
+ISSUE
+The original spec had no conflict resolution logic. ISP-rebranded routers often produce conflicting signals (e.g. HTML title says 'ISP Router' but HTTP headers say TP-Link). Without a priority order, fingerprinting is non-deterministic.
+
+Revised: Signal Priority Order
+When multiple sources produce conflicting signals, the following priority order applies (highest to lowest confidence):
+
+Priority
+Source
+1 — Highest
+JSON API response (model field explicitly declared)
+2
+HTML page source (title tag, form actions, script paths)
+3
+HTTP response headers (Server, X-Powered-By)
+4 — Lowest
+Local device signature database (MAC OUI, mDNS)
+
+Revised: Confidence Model
+	•	High Confidence: 2+ sources agree on the same vendor/model — proceed to driver selection
+	•	Medium Confidence: Only 1 source matched — proceed with best-guess driver, flag session as unverified
+	•	Low Confidence / No Match: No source matched — route to Unknown Router Fallback (Phase 4b)
+
+Success Output
+{ "brand": "TP-Link", "model": "Archer AX73", "firmware": "AX", "confidence": "high" }
+
+Failure Output
+{ "brand": null, "model": null, "confidence": "none", "action": "route_to_fallback_driver" }
+
+PHASE 4
+Driver Selection
+REVISED
+
+Objective
+Load the correct router driver based on fingerprint results.
+
+Driver Registry
+Driver
+Target Devices
+TPLinkOldDriver
+TP-Link routers with legacy firmware
+TPLinkAXDriver
+TP-Link AX-series (Archer AX range)
+AsusDriver
+ASUS routers (Merlin and stock firmware)
+HuaweiDriver
+Huawei ONT routers (common with BD ISPs)
+OpenWrtDriver
+Any device running OpenWrt
+MikrotikDriver
+MikroTik RouterOS devices
+NetgearDriver
+Netgear routers (stock firmware)
+GenericDriver (NEW)
+Fallback for unrecognized devices; attempts common API patterns
+
+NEW
+GenericDriver has been added to the registry. When fingerprinting returns low confidence or no match, GenericDriver is loaded and attempts HTTP Basic Auth plus a set of common REST API patterns. It provides limited functionality but prevents a dead end.
+
+Selection Process
+Fingerprint Result
+        │
+        ├─ confidence: high/medium ──► Driver Registry ──► Matching Driver
+        │
+        └─ confidence: none ─────────────────────────────► GenericDriver
+
+Success Output
+{ "driver": "TPLinkAXDriver", "confidence": "high" }
+
+Fallback Output
+{ "driver": "GenericDriver", "confidence": "none", "limited_mode": true }
+
+
+PHASE 5
+Authentication
+REVISED
+
+Objective
+Authenticate with the router using the method appropriate for the loaded driver.
+
+Supported Authentication Types
+Type
+Header Format
+Basic Authentication
+Authorization: Basic Base64(username:password)
+Digest Authentication
+Authorization: Digest ...
+Session Cookie
+Cookie: session_id=xxxx
+Bearer Token
+Authorization: Bearer <token>
+
+ISSUE
+The original spec defined no error states for authentication. Common failure scenarios — wrong credentials, account lockout, CAPTCHA challenges, and HTTPS certificate errors — were completely unaddressed.
+
+Revised: Error State Handling
+Error Condition
+Response Action
+Wrong credentials (401)
+Prompt user to re-enter credentials; max 3 attempts before lockout warning
+Account temporarily locked
+Display lockout duration if returned by router; block retry for that period
+CAPTCHA required
+Open router login page in embedded WebView; extract session cookie on success
+HTTPS certificate error
+Warn user; offer option to trust self-signed cert (common on LAN routers)
+Connection timeout during auth
+Retry once, then route to fallback handler with AUTH_TIMEOUT error
+Unknown auth method
+Attempt Basic Auth as default; log failure and surface to user
+
+Authentication Architecture
+AuthStrategy
+    │
+ ┌──┼────────────┬────────────┐
+ ▼  ▼            ▼            ▼
+BasicAuth   BearerAuth   CookieAuth   DigestAuth
+                              │
+                         WebViewAuth (CAPTCHA fallback)  ← NEW
+
+Success Output
+{ "authenticated": true, "session": "abc123", "method": "cookie" }
+
+Failure Output
+{ "authenticated": false, "error": "INVALID_CREDENTIALS", "attempts_remaining": 2 }
+
+PHASE 6
+Session Management
+REVISED
+
+Objective
+Maintain active router sessions securely across app lifecycles.
+
+ISSUE
+The original spec mentioned 're-login automatically' but did not specify where credentials are stored for that re-login. Storing raw credentials in SharedPreferences is insecure. The storage strategy must be explicit.
+
+Responsibilities
+	•	Store session tokens and cookies securely
+	•	Refresh expired sessions automatically
+	•	Re-login automatically when session expires using securely stored credentials
+	•	Invalidate sessions on router reboot detection
+
+Revised: Credential & Token Storage Strategy
+Data Type
+Storage Location
+Session tokens / cookies (short-lived)
+In-memory only; not persisted to disk
+User credentials (username, password)
+Android Keystore via EncryptedSharedPreferences
+Session expiry metadata
+EncryptedSharedPreferences
+Router fingerprint cache
+Standard SharedPreferences (non-sensitive)
+
+Session Store Model
+{
+  "router": "TP-Link",
+  "token": "abc123",
+  "method": "cookie",
+  "expiry": "2026-06-22T12:00:00Z",
+  "credential_ref": "keystore://routerhub/tplink_192.168.0.1"  ← NEW
+}
+
+
+PHASE 7
+Unified Router Dashboard
+APPROVED
+
+Objective
+Present router information in a vendor-independent UI that works identically regardless of the underlying driver.
+
+Dashboard Modules
+Module
+Data Points
+Wi-Fi
+SSID, Password, Security Mode, Channel
+Internet
+WAN Status, Public IP, Uptime
+Connected Devices
+Client list, Device Names, Device Types
+Administration
+Reboot Router, Firmware Version, Backup Settings
+
+PHASE 8
+Action Translation Layer
+APPROVED
+
+Objective
+Convert generic app-level actions into router-specific API calls via the loaded driver.
+
+Example: Change Wi-Fi Password
+Driver
+API Call
+TP-Link Driver
+POST /api/wlan
+Huawei Driver
+POST /api/wlan/basic-settings
+Netgear Driver
+POST /wifi/settings
+
+Application-Level Call (Driver-Agnostic)
+router.changeWifiPassword('newPassword');
+// Driver internally handles the correct endpoint, headers, and payload format
+
+RouterDriver Abstract Interface
+abstract class RouterDriver {
+  Future<bool> login(String username, String password);
+  Future<WifiInfo> getWifiInfo();
+  Future<void> changeWifiPassword(String password);
+  Future<void> reboot();
+  Future<List<Device>> getClients();
+}
+
+PHASE 9
+Error & Fallback Handler
+NEW
+
+NEW
+This phase was entirely absent from the original specification. Any phase in the pipeline can route here on unrecoverable failure. Without this, the app would silently dead-end when encountering an unsupported or unreachable router.
+
+Objective
+Handle all unrecoverable pipeline failures gracefully and provide the user with actionable next steps.
+
+Failure Routes Into This Handler
+Origin Phase
+Error Code
+Phase 1 — Network Discovery
+NO_ROUTER_FOUND
+Phase 2 — Router Detection
+CONNECTION_TIMEOUT / UNREACHABLE
+Phase 3 — Fingerprinting
+FINGERPRINT_FAILED
+Phase 4 — Driver Selection
+NO_MATCHING_DRIVER
+Phase 5 — Authentication
+AUTH_FAILED / AUTH_LOCKED
+Phase 6 — Session
+SESSION_EXPIRED_NO_CREDENTIALS
+
+Fallback Options Presented to User
+	•	Retry — Re-attempt the pipeline from the failed phase
+	•	Manual Entry — Allow user to enter router IP, port, and credentials manually
+	•	Generic Mode — Load GenericDriver with limited functionality
+	•	Open Browser — Open router admin page in device browser (escape hatch)
+	•	Report Issue — Submit fingerprint data to improve driver database
+
+
+Plugin Architecture
+The plugin system allows new router support to be added without modifying the core application. Each driver is a self-contained module.
+
+Structure
+Core App
+    │
+    ▼
+Driver Manager
+    │
+ ┌──┼─────────┬──────────┐
+ ▼  ▼         ▼          ▼
+TP-Link   Huawei    OpenWrt   GenericDriver
+
+Each Driver Contains
+	•	Detection Logic — Fingerprint signatures for this vendor
+	•	Authentication Logic — Auth strategy and credential handling
+	•	Session Logic — Token/cookie lifecycle management
+	•	API Mapping — Endpoint definitions for all supported actions
+	•	Configuration Commands — Payload builders for write operations
+
+Recommended MVP — Version 1.0
+
+Supported Router Vendors
+	•	TP-Link (Old Firmware) — TPLinkOldDriver
+	•	TP-Link (New AX Firmware) — TPLinkAXDriver
+	•	OpenWrt — OpenWrtDriver
+	•	Huawei ONT Routers — HuaweiDriver
+	•	ASUS Routers — AsusDriver
+	•	Unknown/Generic — GenericDriver (limited mode)
+
+Supported Features
+	•	Router Discovery (with subnet scan fallback)
+	•	Login (all 4 auth strategies + WebView CAPTCHA fallback)
+	•	Change Wi-Fi Name
+	•	Change Wi-Fi Password
+	•	View Connected Devices
+	•	Reboot Router
+	•	Error & Fallback Handler (all phases)
+
+Future Enhancements
+Enhancement
+Description
+AI Router Detection
+Use ML page signature classification to fingerprint unknown routers automatically
+Cloud Driver Updates
+Download new drivers OTA without requiring an app update
+ISP Templates
+Pre-configured profiles for BD ISPs (BTCL, Grameenphone, Robi, Banglalink fiber)
+Auto Configuration Wizard
+Guide users through full setup without exposing the original router UI
+Driver Confidence Telemetry
+Aggregate anonymized fingerprint data to improve detection accuracy

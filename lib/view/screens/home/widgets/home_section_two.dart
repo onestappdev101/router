@@ -1,96 +1,147 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/constants/app_text_style.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/app_state.dart';
+import '../../../../provider/controllers/dashboard_controller.dart';
+import '../../../common_widgets/loading_widget.dart';
+import '../../../common_widgets/info_tile.dart';
+import '../../../common_widgets/status_badge.dart';
+import 'card_shell.dart';
 
-class HomeSectionTwo extends StatelessWidget {
-  const HomeSectionTwo({super.key});
+/// Dashboard Module: Internet (WAN Status, Public IP, Uptime).
+class InternetCard extends StatelessWidget {
+  const InternetCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenHorizontal,
-        vertical: AppSpacing.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Quick Actions',
-            style: AppTextStyle.heading3,
-          ),
-          const SizedBox(height: AppSpacing.md),
+    return Consumer<DashboardController>(
+      builder: (context, ctrl, _) {
+        return DashboardCardShell(
+          title: AppStrings.internetCardTitle,
+          icon: Icons.language_rounded,
+          iconColor: AppColors.secondary,
+          child: _buildContent(ctrl),
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(DashboardController ctrl) {
+    if (ctrl.wanState == AppState.loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: AppLoadingWidget(message: 'Checking internet status...'),
+      );
+    }
+    final wan = ctrl.wanInfo;
+    if (wan == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Text('No internet data available.'),
+      );
+    }
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('WAN Status',
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            StatusBadge(
+              status: wan.isConnected == true ? StatusType.online : StatusType.offline,
+            ),
+          ],
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.publicIpLabel,
+          value: wan.ipAddress ?? '—',
+          icon: Icons.public_rounded,
+          isMonoValue: true,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.uptimeLabel,
+          value: wan.uptime ?? '—',
+          icon: Icons.timer_outlined,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: 'Connection',
+          value: wan.connectionType ?? '—',
+          icon: Icons.cable_rounded,
+        ),
+        if (wan.downloadSpeed != null) ...[
+          const DashboardCardDivider(),
           Row(
             children: [
-              _QuickActionTile(
-                icon: Icons.alt_route,
-                label: 'New Route',
-                color: AppColors.primary,
-                onTap: () {},
+              Expanded(
+                child: _SpeedTile(
+                  icon: Icons.arrow_downward_rounded,
+                  color: AppColors.success,
+                  label: 'Download',
+                  value: wan.downloadSpeed ?? '—',
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
-              _QuickActionTile(
-                icon: Icons.history,
-                label: 'History',
-                color: Colors.orange,
-                onTap: () {},
-              ),
-              const SizedBox(width: AppSpacing.md),
-              _QuickActionTile(
-                icon: Icons.analytics,
-                label: 'Analytics',
-                color: Colors.teal,
-                onTap: () {},
+              Expanded(
+                child: _SpeedTile(
+                  icon: Icons.arrow_upward_rounded,
+                  color: AppColors.info,
+                  label: 'Upload',
+                  value: wan.uploadSpeed ?? '—',
+                ),
               ),
             ],
           ),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _QuickActionTile extends StatelessWidget {
+class _SpeedTile extends StatelessWidget {
   final IconData icon;
-  final String label;
   final Color color;
-  final VoidCallback onTap;
+  final String label;
+  final String value;
 
-  const _QuickActionTile({
+  const _SpeedTile({
     required this.icon,
-    required this.label,
     required this.color,
-    required this.onTap,
+    required this.label,
+    required this.value,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.lg,
-            horizontal: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
-          child: Column(
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: color, size: 28),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                label,
-                style: AppTextStyle.bodySmall,
-                textAlign: TextAlign.center,
-              ),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600)),
+              Text(value,
+                  style: TextStyle(
+                      fontSize: 12, color: color, fontWeight: FontWeight.w700)),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

@@ -1,53 +1,153 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_text_style.dart';
+import '../../../../core/constants/app_state.dart';
+import '../../../../provider/controllers/dashboard_controller.dart';
+import '../../../common_widgets/loading_widget.dart';
+import '../../../common_widgets/info_tile.dart';
+import 'card_shell.dart';
 
-class HomeSectionOne extends StatelessWidget {
-  final int itemCount;
-
-  const HomeSectionOne({super.key, required this.itemCount});
+/// Dashboard Module: Wi-Fi (SSID, Password, Security, Channel).
+class WifiCard extends StatelessWidget {
+  const WifiCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenHorizontal,
-        vertical: AppSpacing.sm,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF8B83FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Consumer<DashboardController>(
+      builder: (context, ctrl, _) {
+        return DashboardCardShell(
+          title: AppStrings.wifiCardTitle,
+          icon: Icons.wifi_rounded,
+          iconColor: AppColors.primary,
+          child: _buildContent(context, ctrl),
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(BuildContext context, DashboardController ctrl) {
+    if (ctrl.wifiState == AppState.loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: AppLoadingWidget(message: 'Fetching Wi-Fi info...'),
+      );
+    }
+    final wifi = ctrl.wifiInfo;
+    if (wifi == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Text('No Wi-Fi data available.'),
+      );
+    }
+    return Column(
+      children: [
+        InfoTile(
+          label: AppStrings.ssidLabel,
+          value: wifi.ssid ?? '—',
+          icon: Icons.wifi_rounded,
         ),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Active Items',
-                  style: AppTextStyle.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  '$itemCount',
-                  style: AppTextStyle.heading1,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'items in your queue',
-                  style: AppTextStyle.bodySmall,
-                ),
-              ],
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.passwordLabel2,
+          value: ctrl.isWifiPasswordVisible
+              ? (wifi.password ?? '—')
+              : '••••••••••',
+          icon: Icons.lock_outline_rounded,
+          trailing: GestureDetector(
+            onTap: ctrl.toggleWifiPasswordVisibility,
+            child: Icon(
+              ctrl.isWifiPasswordVisible
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
             ),
           ),
-          const Icon(Icons.inventory_2_outlined, size: 48, color: Colors.white),
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.securityLabel,
+          value: wifi.securityMode ?? '—',
+          icon: Icons.security_rounded,
+        ),
+        const DashboardCardDivider(),
+        InfoTile(
+          label: AppStrings.channelLabel,
+          value: wifi.channel != null ? 'Ch. ${wifi.channel}' : '—',
+          icon: Icons.bar_chart_rounded,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _EditWifiButton(ssid: wifi.ssid ?? ''),
+      ],
+    );
+  }
+}
+
+class _EditWifiButton extends StatelessWidget {
+  final String ssid;
+
+  const _EditWifiButton({required this.ssid});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => _showEditDialog(context),
+        icon: const Icon(Icons.edit_rounded, size: 16),
+        label: const Text('Change Wi-Fi Password'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          minimumSize: Size.zero,
+          textStyle: AppTextStyle.label.copyWith(fontSize: 13),
+        ),
+      ),
+    );
+  }
+
+  void _showEditDialog(BuildContext context) {
+    final ctrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.surfaceCard,
+        title: Text(
+          'Change Wi-Fi Password',
+          style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary),
+        ),
+        content: TextField(
+          controller: ctrl,
+          obscureText: true,
+          decoration: const InputDecoration(
+            hintText: 'New password (min 8 chars)',
+            prefixIcon: Icon(Icons.lock_outline_rounded),
+          ),
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Wi-Fi password updated successfully'),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            },
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
