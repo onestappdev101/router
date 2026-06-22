@@ -115,7 +115,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
           builder: (context, setStateDialog) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              title: const Text('Add MAC Filter Entry', style: TextStyle(color: AppColors.textPrimary)),
+              title: Text('Add MAC Filter Entry', style: TextStyle(color: AppColors.textPrimary)),
               content: Form(
                 key: _addFormKey,
                 child: SingleChildScrollView(
@@ -135,7 +135,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                           filled: true,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                         ),
                         validator: (val) {
@@ -161,7 +161,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                           filled: true,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                         ),
                         validator: (val) {
@@ -193,13 +193,13 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
               ),
               actions: <Widget>[
                 TextButton(
-                  child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+                  child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
                 ),
                 TextButton(
-                  child: const Text('Add', style: TextStyle(color: AppColors.primary)),
+                  child: Text('Add', style: TextStyle(color: AppColors.primary)),
                   onPressed: () {
                     if (_addFormKey.currentState!.validate()) {
                       Navigator.of(context).pop();
@@ -235,7 +235,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Filter entry added successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -257,20 +257,20 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          title: const Text('Delete Filter Entry', style: TextStyle(color: AppColors.textPrimary)),
+          title: Text('Delete Filter Entry', style: TextStyle(color: AppColors.textPrimary)),
           content: Text(
             'Are you sure you want to delete the entry for MAC: $mac?',
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+              child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: const Text('Delete', style: TextStyle(color: AppColors.error)),
+              child: Text('Delete', style: TextStyle(color: AppColors.error)),
               onPressed: () {
                 Navigator.of(context).pop();
                 _deleteFilterEntry(mac);
@@ -296,7 +296,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Filter entry deleted successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -392,26 +392,26 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                         value: 0,
                         groupValue: config.ruleIndex,
                         activeColor: AppColors.primary,
-                        title: const Text(
+                        title: Text(
                           'Allow access',
                           style: TextStyle(color: AppColors.textPrimary),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'Allow only stations specified by any enabled entries in the list to access the Internet.',
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                         ),
                         onChanged: _updateRule,
                       ),
-                      const Divider(color: AppColors.divider),
+                      Divider(color: AppColors.divider),
                       RadioListTile<int>(
                         value: 1,
                         groupValue: config.ruleIndex,
                         activeColor: AppColors.primary,
-                        title: const Text(
+                        title: Text(
                           'Deny access',
                           style: TextStyle(color: AppColors.textPrimary),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'Deny stations specified by any enabled entries in the list from accessing the Internet.',
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                         ),
@@ -435,14 +435,14 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                         children: [
                           Text('Manage Entries', style: AppTextStyle.label),
                           IconButton(
-                            icon: const Icon(Icons.add_rounded, color: AppColors.primary),
+                            icon: Icon(Icons.add_rounded, color: AppColors.primary),
                             onPressed: _showAddEntryDialog,
                           ),
                         ],
                       ),
-                      const Divider(color: AppColors.divider),
+                      Divider(color: AppColors.divider),
                       if (config.entries.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: Center(
                             child: Text(
@@ -457,12 +457,12 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                             final entry = config.entries[idx];
                             return Column(
                               children: [
-                                if (idx > 0) const Divider(color: AppColors.divider),
+                                if (idx > 0) Divider(color: AppColors.divider),
                                 ListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(
                                     entry.description,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -501,7 +501,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                                         ),
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                                        icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
                                         onPressed: () => _confirmDeleteEntry(entry.macAddress),
                                       ),
                                     ],

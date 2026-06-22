@@ -158,9 +158,9 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
       prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 18),
       filled: true,
       fillColor: AppColors.surfaceCard,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.border)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.border)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.border)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.border)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.primary, width: 1.5)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     );
   }
@@ -173,13 +173,13 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Address Reservation', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+            icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
             tooltip: 'Add Reservation',
             onPressed: _showAddDialog,
           ),
@@ -225,7 +225,7 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
                     ),
                     TextButton.icon(
                       onPressed: _showAddDialog,
-                      icon: const Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
+                      icon: Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
                       label: Text('Add', style: AppTextStyle.caption.copyWith(color: AppColors.primary)),
                     ),
                   ],
@@ -282,7 +282,7 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+            icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
             onPressed: () => _confirmDelete(entry.macAddress),
             tooltip: 'Delete',
           ),

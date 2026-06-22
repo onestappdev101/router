@@ -228,7 +228,7 @@ class _CustomFirmwareDropdown extends StatelessWidget {
           SizedBox(
             height: 140,
             child: controller.filteredCustomFirmware.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No firmware found',
                       style: TextStyle(color: AppColors.textSecondary),

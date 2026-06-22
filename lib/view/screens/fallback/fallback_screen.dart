@@ -115,7 +115,7 @@ class FallbackScreen extends StatelessWidget {
                   },
                   onOpenBrowser: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text('Opening http://192.168.1.1 in system browser...'),
                         backgroundColor: AppColors.primary,
                       ),

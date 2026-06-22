@@ -19,6 +19,11 @@ import 'package:onest_router_solution/provider/controllers/wireless_statistics_c
 import 'package:onest_router_solution/provider/controllers/dhcp_settings_controller.dart';
 import 'package:onest_router_solution/provider/controllers/dhcp_client_list_controller.dart';
 import 'package:onest_router_solution/provider/controllers/dhcp_reservation_controller.dart';
+import 'package:onest_router_solution/provider/controllers/virtual_servers_controller.dart';
+import 'package:onest_router_solution/provider/controllers/port_triggering_controller.dart';
+import 'package:onest_router_solution/provider/controllers/dmz_controller.dart';
+import 'package:onest_router_solution/provider/controllers/upnp_controller.dart';
+import 'package:onest_router_solution/provider/controllers/parental_control_controller.dart';
 import 'view/screens/welcome/welcome_screen.dart';
 import 'view/screens/onboarding/onboarding_screen.dart';
 import 'view/screens/setup/setup_screen.dart';
@@ -76,6 +81,21 @@ void main() {
         ),
         ChangeNotifierProvider<DhcpReservationController>(
           create: (_) => DhcpReservationController(),
+        ),
+        ChangeNotifierProvider<VirtualServersController>(
+          create: (_) => VirtualServersController(),
+        ),
+        ChangeNotifierProvider<PortTriggeringController>(
+          create: (_) => PortTriggeringController(),
+        ),
+        ChangeNotifierProvider<DmzController>(
+          create: (_) => DmzController(),
+        ),
+        ChangeNotifierProvider<UpnpController>(
+          create: (_) => UpnpController(),
+        ),
+        ChangeNotifierProvider<ParentalControlController>(
+          create: (_) => ParentalControlController(),
         ),
       ],
       child: const MyApp(),

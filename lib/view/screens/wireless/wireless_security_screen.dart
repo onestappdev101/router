@@ -108,7 +108,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Wireless security saved successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -179,7 +179,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _secTypes.entries.map((e) {
@@ -222,7 +222,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             items: _versions.entries.map((e) {
@@ -253,7 +253,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             items: _ciphers.entries.map((e) {
@@ -286,7 +286,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -330,7 +330,7 @@ class _WirelessSecurityScreenState extends State<WirelessSecurityScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             validator: (val) {

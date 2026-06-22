@@ -99,7 +99,7 @@ class SetupLoginContent extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
                         size: 18,
                         color: AppColors.textSecondary,
@@ -107,7 +107,7 @@ class SetupLoginContent extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
@@ -194,7 +194,7 @@ class SetupLoginContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           TextButton(
             onPressed: () {},
-            child: const Text(
+            child: Text(
               'Need Help?',
               style: TextStyle(
                 color: AppColors.primary,

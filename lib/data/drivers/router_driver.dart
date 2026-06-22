@@ -14,6 +14,11 @@ import 'package:onest_router_solution/data/models/wireless_station_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
 import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
+import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
+import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
+import 'package:onest_router_solution/data/models/dmz_model.dart';
+import 'package:onest_router_solution/data/models/upnp_model.dart';
+import 'package:onest_router_solution/data/models/parental_control_model.dart';
 
 /// Abstract contract that every router-specific driver must implement.
 ///
@@ -213,4 +218,108 @@ abstract class RouterDriver {
     SessionModel session,
     String macAddress,
   );
+
+  // ---------------------------------------------------------------------------
+  // Forwarding (Virtual Servers, Port Triggering, DMZ, UPnP)
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of virtual servers.
+  Future<List<VirtualServerEntry>> getVirtualServers(String baseUrl, SessionModel session);
+
+  /// Saves / adds a virtual server entry.
+  Future<void> saveVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    VirtualServerEntry entry, {
+    int? index,
+  });
+
+  /// Deletes a virtual server entry at the given index.
+  Future<void> deleteVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all virtual server entries.
+  Future<void> deleteAllVirtualServers(String baseUrl, SessionModel session);
+
+  /// Retrieves the list of port triggering entries.
+  Future<List<PortTriggerEntry>> getPortTriggers(String baseUrl, SessionModel session);
+
+  /// Saves / adds a port triggering entry.
+  Future<void> savePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    PortTriggerEntry entry, {
+    int? index,
+  });
+
+  /// Deletes a port triggering entry at the given index.
+  Future<void> deletePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all port triggering entries.
+  Future<void> deleteAllPortTriggers(String baseUrl, SessionModel session);
+
+  /// Retrieves the DMZ configuration.
+  Future<DmzModel> getDmz(String baseUrl, SessionModel session);
+
+  /// Saves the DMZ configuration.
+  Future<void> saveDmz(
+    String baseUrl,
+    SessionModel session,
+    DmzModel config,
+  );
+
+  /// Retrieves the UPnP configuration (status + list).
+  Future<UpnpModel> getUpnp(String baseUrl, SessionModel session);
+
+  /// Toggles UPnP state.
+  Future<void> setUpnpEnabled(
+    String baseUrl,
+    SessionModel session,
+    bool enabled,
+  );
+
+  // ---------------------------------------------------------------------------
+  // Parental Control
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves Parental Control global configuration.
+  Future<ParentalControlConfig> getParentalControlConfig(String baseUrl, SessionModel session);
+
+  /// Saves Parental Control global configuration.
+  Future<void> saveParentalControlConfig(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlConfig config,
+  );
+
+  /// Retrieves the list of Parental Control rules.
+  Future<List<ParentalControlRule>> getParentalControlRules(String baseUrl, SessionModel session);
+
+  /// Saves / adds a Parental Control rule at the given index.
+  Future<void> saveParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlRule rule, {
+    int? index,
+  });
+
+  /// Deletes a Parental Control rule at the given index.
+  Future<void> deleteParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all Parental Control rules.
+  Future<void> deleteAllParentalControlRules(String baseUrl, SessionModel session);
+
+  /// Retrieves list of LAN devices (MAC, IP) from parental control page context.
+  Future<List<Map<String, String>>> getLanDevicesForParentalControl(String baseUrl, SessionModel session);
 }

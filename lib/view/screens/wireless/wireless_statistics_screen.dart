@@ -45,7 +45,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
         title: const Text('Wireless Statistics'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
             tooltip: 'Refresh',
             onPressed: _loadData,
           ),
@@ -68,7 +68,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
           }
 
           if (ctrl.state == AppState.empty) {
-            return const Center(
+            return Center(
               child: Text(
                 'No connected wireless stations found.',
                 style: TextStyle(color: AppColors.textSecondary),
@@ -104,7 +104,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
                           ),
                         ],
                       ),
-                      const Divider(color: AppColors.divider, height: 16),
+                      Divider(color: AppColors.divider, height: 16),
 
                       // Status
                       Row(
@@ -119,7 +119,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
                             ),
                             child: Text(
                               station.status,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -128,7 +128,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
                           ),
                         ],
                       ),
-                      const Divider(color: AppColors.divider, height: 16),
+                      Divider(color: AppColors.divider, height: 16),
 
                       // Packets Sent
                       Row(
@@ -137,14 +137,14 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
                           Text('Packets Sent', style: AppTextStyle.caption.copyWith(color: AppColors.textSecondary)),
                           Text(
                             station.packetsSent.toString(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.success,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      const Divider(color: AppColors.divider, height: 16),
+                      Divider(color: AppColors.divider, height: 16),
 
                       // Packets Received
                       Row(
@@ -153,7 +153,7 @@ class _WirelessStatisticsScreenState extends State<WirelessStatisticsScreen> {
                           Text('Packets Received', style: AppTextStyle.caption.copyWith(color: AppColors.textSecondary)),
                           Text(
                             station.packetsReceived.toString(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.info,
                               fontWeight: FontWeight.w600,
                             ),

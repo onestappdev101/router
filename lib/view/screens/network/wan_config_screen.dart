@@ -102,7 +102,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('WAN settings saved successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -207,7 +207,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -233,7 +233,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -290,7 +290,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             validator: (val) {
@@ -318,7 +318,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             validator: (val) {

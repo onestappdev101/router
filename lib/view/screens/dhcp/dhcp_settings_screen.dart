@@ -112,14 +112,14 @@ class _DhcpSettingsScreenState extends State<DhcpSettingsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('DHCP Settings', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
         actions: [
           Consumer<DhcpSettingsController>(
             builder: (_, ctrl, __) => ctrl.isSaving
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                   )
@@ -247,9 +247,9 @@ class _DhcpSettingsScreenState extends State<DhcpSettingsScreen> {
             prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 18),
             filled: true,
             fillColor: AppColors.surfaceCard,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.border)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.border)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.border)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.border)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppColors.primary, width: 1.5)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
         ),

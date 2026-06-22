@@ -15,6 +15,11 @@ import 'package:onest_router_solution/data/models/wireless_station_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
 import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
+import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
+import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
+import 'package:onest_router_solution/data/models/dmz_model.dart';
+import 'package:onest_router_solution/data/models/upnp_model.dart';
+import 'package:onest_router_solution/data/models/parental_control_model.dart';
 
 /// Repository that delegates all dashboard data operations to the provided
 /// [RouterDriver].
@@ -519,6 +524,311 @@ class DashboardRepository {
     } on DriverException catch (e) {
       throw NetworkException(
         message: 'Failed to delete DHCP reservation: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Forwarding (Virtual Servers, Port Triggering, DMZ, UPnP)
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of virtual servers.
+  Future<List<VirtualServerEntry>> getVirtualServers(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getVirtualServers(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get virtual servers: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds a virtual server entry.
+  Future<void> saveVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    VirtualServerEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveVirtualServer(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save virtual server: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes a virtual server entry at the given index.
+  Future<void> deleteVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteVirtualServer(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete virtual server: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all virtual server entries.
+  Future<void> deleteAllVirtualServers(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllVirtualServers(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all virtual servers: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves the list of port triggering entries.
+  Future<List<PortTriggerEntry>> getPortTriggers(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getPortTriggers(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get port triggers: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds a port triggering entry.
+  Future<void> savePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    PortTriggerEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.savePortTrigger(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save port trigger: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes a port triggering entry at the given index.
+  Future<void> deletePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deletePortTrigger(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete port trigger: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all port triggering entries.
+  Future<void> deleteAllPortTriggers(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllPortTriggers(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all port triggers: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves the DMZ configuration.
+  Future<DmzModel> getDmz(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getDmz(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get DMZ settings: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves the DMZ configuration.
+  Future<void> saveDmz(
+    String baseUrl,
+    SessionModel session,
+    DmzModel config,
+  ) async {
+    try {
+      await driver.saveDmz(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save DMZ settings: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves the UPnP configuration (status + list).
+  Future<UpnpModel> getUpnp(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getUpnp(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get UPnP settings: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Toggles UPnP state.
+  Future<void> setUpnpEnabled(
+    String baseUrl,
+    SessionModel session,
+    bool enabled,
+  ) async {
+    try {
+      await driver.setUpnpEnabled(baseUrl, session, enabled);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to set UPnP status: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parental Control
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves Parental Control global configuration.
+  Future<ParentalControlConfig> getParentalControlConfig(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getParentalControlConfig(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get Parental Control config: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves Parental Control global configuration.
+  Future<void> saveParentalControlConfig(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlConfig config,
+  ) async {
+    try {
+      await driver.saveParentalControlConfig(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save Parental Control config: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves the list of Parental Control rules.
+  Future<List<ParentalControlRule>> getParentalControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getParentalControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get Parental Control rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds a Parental Control rule at the given index.
+  Future<void> saveParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlRule rule, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveParentalControlRule(baseUrl, session, rule, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save Parental Control rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes a Parental Control rule at the given index.
+  Future<void> deleteParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteParentalControlRule(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete Parental Control rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all Parental Control rules.
+  Future<void> deleteAllParentalControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllParentalControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all Parental Control rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves list of LAN devices (MAC, IP) from parental control page context.
+  Future<List<Map<String, String>>> getLanDevicesForParentalControl(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getLanDevicesForParentalControl(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get LAN devices: ${e.message}',
         code: e.code,
       );
     }

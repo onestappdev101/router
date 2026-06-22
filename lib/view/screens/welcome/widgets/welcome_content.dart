@@ -20,7 +20,7 @@ class WelcomeContent extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.router,
               size: 60,
               color: AppColors.primary,

@@ -83,25 +83,25 @@ class _LanConfigScreenState extends State<LanConfigScreen> {
         return AlertDialog(
           backgroundColor: AppColors.surface,
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.warning),
               SizedBox(width: 10),
               Text('Reboot Required'),
             ],
           ),
-          content: const Text(
+          content: Text(
             'Modification of IP address or Subnet Mask will result in the rebooting of the Router. Do you want to proceed?',
             style: TextStyle(color: AppColors.textPrimary),
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+              child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: const Text('OK', style: TextStyle(color: AppColors.primary)),
+              child: Text('OK', style: TextStyle(color: AppColors.primary)),
               onPressed: () {
                 Navigator.of(context).pop();
                 _saveSettings();
@@ -136,7 +136,7 @@ class _LanConfigScreenState extends State<LanConfigScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('LAN settings saved. Router rebooting...'),
             backgroundColor: AppColors.success,
           ),
@@ -228,7 +228,7 @@ class _LanConfigScreenState extends State<LanConfigScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -255,7 +255,7 @@ class _LanConfigScreenState extends State<LanConfigScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: List.generate(_subnetMaskOptions.length, (idx) {
@@ -288,7 +288,7 @@ class _LanConfigScreenState extends State<LanConfigScreen> {
                               filled: true,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                             ),
                             validator: (val) {

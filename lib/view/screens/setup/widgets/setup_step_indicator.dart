@@ -29,7 +29,7 @@ class SetupStepIndicator extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.primary,
@@ -43,7 +43,7 @@ class SetupStepIndicator extends StatelessWidget {
               value: (currentStep + 1) / totalSteps,
               minHeight: 6,
               backgroundColor: AppColors.border,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
           ),
         ],

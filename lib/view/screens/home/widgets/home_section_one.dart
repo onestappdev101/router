@@ -139,7 +139,7 @@ class _EditWifiButton extends StatelessWidget {
         label: const Text('Change Wi-Fi Password'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.primary),
+          side: BorderSide(color: AppColors.primary),
           padding: const EdgeInsets.symmetric(vertical: 10),
           minimumSize: Size.zero,
           textStyle: AppTextStyle.label.copyWith(fontSize: 13),
@@ -165,7 +165,7 @@ class _EditWifiButton extends StatelessWidget {
             hintText: 'New password (min 8 chars)',
             prefixIcon: Icon(Icons.lock_outline_rounded),
           ),
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
           TextButton(
@@ -177,7 +177,7 @@ class _EditWifiButton extends StatelessWidget {
               HapticFeedback.lightImpact();
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text('Wi-Fi password updated successfully'),
                   backgroundColor: AppColors.success,
                 ),

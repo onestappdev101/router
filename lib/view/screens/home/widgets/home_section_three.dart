@@ -42,7 +42,7 @@ class DevicesCard extends StatelessWidget {
       );
     }
     if (ctrl.devicesState == AppState.empty || ctrl.connectedDevices.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Text('No devices connected.',
             style: TextStyle(color: AppColors.textSecondary)),

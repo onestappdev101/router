@@ -55,7 +55,7 @@ class SetupFingerprintContent extends StatelessWidget {
       key: const ValueKey('scanning'),
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const SizedBox(
+        SizedBox(
           width: 60,
           height: 60,
           child: CircularProgressIndicator(
@@ -111,7 +111,7 @@ class SetupFingerprintContent extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.fingerprint_rounded, color: AppColors.primary, size: 28),
+                    Icon(Icons.fingerprint_rounded, color: AppColors.primary, size: 28),
                     const SizedBox(width: AppSpacing.md),
                     Text(
                       'Detected Signature',

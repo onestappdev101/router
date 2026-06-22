@@ -49,7 +49,7 @@ class SetupDriverContent extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.memory_rounded, color: AppColors.primary, size: 28),
+                                  Icon(Icons.memory_rounded, color: AppColors.primary, size: 28),
                                   const SizedBox(width: AppSpacing.md),
                                   Text(
                                     'Active Plugin',
@@ -69,7 +69,7 @@ class SetupDriverContent extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 'Driver Name',
                                 style: TextStyle(color: AppColors.textSecondary),
                               ),
@@ -97,7 +97,7 @@ class SetupDriverContent extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded, color: AppColors.error),
+                          Icon(Icons.warning_amber_rounded, color: AppColors.error),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text(

@@ -38,7 +38,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('DHCP Client List', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
@@ -46,8 +46,8 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
           Consumer<DhcpClientListController>(
             builder: (_, ctrl, __) => IconButton(
               icon: ctrl.state == AppState.loading
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                  : const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+                  : Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
               onPressed: ctrl.state == AppState.loading ? null : _load,
               tooltip: 'Refresh',
             ),
@@ -132,7 +132,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
                   color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.computer_rounded, color: AppColors.primary, size: 18),
+                child: Icon(Icons.computer_rounded, color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -151,7 +151,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.online, shape: BoxShape.circle)),
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.online, shape: BoxShape.circle)),
                     const SizedBox(width: 4),
                     Text('Active', style: AppTextStyle.overline.copyWith(color: AppColors.online)),
                   ],
@@ -160,7 +160,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(color: AppColors.divider, height: 1),
+          Divider(color: AppColors.divider, height: 1),
           const SizedBox(height: 12),
           Row(
             children: [

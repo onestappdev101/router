@@ -98,7 +98,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Wireless advanced settings saved successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -171,7 +171,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -201,7 +201,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -231,7 +231,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -261,7 +261,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -313,7 +313,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             ),
                           ],
                         ),
-                        const Divider(color: AppColors.divider),
+                        Divider(color: AppColors.divider),
 
                         // Short GI
                         Row(
@@ -341,7 +341,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             ),
                           ],
                         ),
-                        const Divider(color: AppColors.divider),
+                        Divider(color: AppColors.divider),
 
                         // AP Isolation
                         Row(

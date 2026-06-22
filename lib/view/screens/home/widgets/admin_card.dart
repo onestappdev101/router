@@ -71,14 +71,14 @@ class _RebootButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.error.withValues(alpha: 0.15),
           foregroundColor: AppColors.error,
-          side: const BorderSide(color: AppColors.error, width: 1),
+          side: BorderSide(color: AppColors.error, width: 1),
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 12),
           minimumSize: Size.zero,
           textStyle: AppTextStyle.label.copyWith(fontSize: 13),
         ),
         icon: ctrl.isRebooting
-            ? const SizedBox(
+            ? SizedBox(
                 width: 14,
                 height: 14,
                 child: CircularProgressIndicator(
@@ -132,7 +132,7 @@ class _BackupButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Backup feature coming soon'),
               backgroundColor: AppColors.surfaceCard,
             ),
@@ -142,7 +142,7 @@ class _BackupButton extends StatelessWidget {
         label: const Text('Backup Config'),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
           padding: const EdgeInsets.symmetric(vertical: 10),
           minimumSize: Size.zero,
           textStyle: AppTextStyle.label.copyWith(fontSize: 13),

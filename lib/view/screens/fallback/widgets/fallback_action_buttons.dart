@@ -110,7 +110,7 @@ class FallbackActionButtons extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: AppColors.textSecondary,
                 size: 14,

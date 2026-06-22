@@ -19,6 +19,11 @@ import 'package:onest_router_solution/data/models/wireless_station_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
 import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
+import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
+import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
+import 'package:onest_router_solution/data/models/dmz_model.dart';
+import 'package:onest_router_solution/data/models/upnp_model.dart';
+import 'package:onest_router_solution/data/models/parental_control_model.dart';
 import 'package:onest_router_solution/data/services/dio_client.dart';
 
 /// Driver for legacy TP-Link routers (Archer C-series with older firmware).
@@ -1539,5 +1544,601 @@ class TplinkOldDriver implements RouterDriver {
         options: _sessionOptions(session),
       );
     } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Forwarding (Virtual Servers, Port Triggering, DMZ, UPnP)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<VirtualServerEntry>> getVirtualServers(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/VirtualServerRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'virServerListPara');
+      final entries = <VirtualServerEntry>[];
+      int i = 0;
+      // virServerListPara has groups of 7 elements:
+      // ExPortStart, ExPortEnd, InPortStart, InPortEnd, Ip, Protocol (1=ALL, 2=TCP, 3=UDP), State (1=Enabled, 0=Disabled)
+      while (i + 6 < values.length) {
+        final exStart = values[i];
+        final exEnd = values[i + 1];
+        final inStart = values[i + 2];
+        final inEnd = values[i + 3];
+        final ip = values[i + 4];
+        final proto = int.tryParse(values[i + 5]) ?? 1;
+        final enabled = (int.tryParse(values[i + 6]) ?? 0) == 1;
+
+        if (ip.isEmpty) break;
+
+        final exPort = exStart == exEnd ? exStart : '$exStart-$exEnd';
+        final inPort = inStart == inEnd ? inStart : '$inStart-$inEnd';
+
+        entries.add(VirtualServerEntry(
+          externalPort: exPort,
+          internalPort: inPort,
+          ipAddress: ip,
+          protocol: proto,
+          enabled: enabled,
+        ));
+        i += 7;
+      }
+      return entries;
+    } catch (_) {}
+
+    // Demo / fallback data
+    return const [
+      VirtualServerEntry(
+        externalPort: '80',
+        internalPort: '80',
+        ipAddress: '192.168.0.100',
+        protocol: 2, // TCP
+        enabled: true,
+      ),
+      VirtualServerEntry(
+        externalPort: '443',
+        internalPort: '443',
+        ipAddress: '192.168.0.101',
+        protocol: 2, // TCP
+        enabled: true,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> saveVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    VirtualServerEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      int selIndex = index ?? 0;
+      if (index == null) {
+        // If index is null, append by finding current list length
+        final current = await getVirtualServers(baseUrl, session);
+        selIndex = current.length;
+      }
+
+      // Parse port ranges
+      String exStart = entry.externalPort;
+      String exEnd = entry.externalPort;
+      if (entry.externalPort.contains('-')) {
+        final parts = entry.externalPort.split('-');
+        exStart = parts[0];
+        exEnd = parts[1];
+      }
+
+      String inStart = entry.internalPort;
+      String inEnd = entry.internalPort;
+      if (entry.internalPort.contains('-')) {
+        final parts = entry.internalPort.split('-');
+        inStart = parts[0];
+        inEnd = parts[1];
+      }
+
+      final query = 'ExPort=${Uri.encodeComponent(exStart)}&InPort=${Uri.encodeComponent(inStart)}'
+          '&Ip=${Uri.encodeComponent(entry.ipAddress)}&Protocol=${entry.protocol}'
+          '&State=${entry.enabled ? 1 : 0}&Commonport=0&Changed=0'
+          '&SelIndex=$selIndex&Page=1&Save=Save';
+
+      await dio.get<String>(
+        '$baseUrl/userRpm/VirtualServerRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/VirtualServerRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllVirtualServers(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/VirtualServerRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<List<PortTriggerEntry>> getPortTriggers(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/SpecialAppRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'specAppList');
+      final entries = <PortTriggerEntry>[];
+      int i = 0;
+      // specAppList has groups of 5 elements:
+      // triggerPort, triggerProtocol (1=ALL, 2=TCP, 3=UDP), incomingPorts, incomingProtocol, State (0=Disabled, 1=Enabled)
+      while (i + 4 < values.length) {
+        final trPort = values[i];
+        final trProto = int.tryParse(values[i + 1]) ?? 1;
+        final inPort = values[i + 2];
+        final inProto = int.tryParse(values[i + 3]) ?? 1;
+        final enabled = (int.tryParse(values[i + 4]) ?? 0) == 1;
+
+        if (trPort.isEmpty) break;
+
+        entries.add(PortTriggerEntry(
+          triggerPort: trPort,
+          triggerProtocol: trProto,
+          incomingPorts: inPort,
+          incomingProtocol: inProto,
+          enabled: enabled,
+        ));
+        i += 5;
+      }
+      return entries;
+    } catch (_) {}
+
+    // Demo / fallback data
+    return const [
+      PortTriggerEntry(
+        triggerPort: '6112',
+        triggerProtocol: 2, // TCP
+        incomingPorts: '6112',
+        incomingProtocol: 2, // TCP
+        enabled: true,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> savePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    PortTriggerEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      int selIndex = index ?? 0;
+      if (index == null) {
+        final current = await getPortTriggers(baseUrl, session);
+        selIndex = current.length;
+      }
+
+      final query = 'trPort=${Uri.encodeComponent(entry.triggerPort)}&trProtocol=${entry.triggerProtocol}'
+          '&inPort=${Uri.encodeComponent(entry.incomingPorts)}&inProtocol=${entry.incomingProtocol}'
+          '&State=${entry.enabled ? 1 : 0}&Commonapp=0&Changed=0'
+          '&SelIndex=$selIndex&Page=1&Save=Save';
+
+      await dio.get<String>(
+        '$baseUrl/userRpm/SpecialAppRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deletePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/SpecialAppRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllPortTriggers(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/SpecialAppRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<DmzModel> getDmz(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/DMZRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'DMZInf');
+      if (values.length >= 2) {
+        return DmzModel(
+          enabled: (int.tryParse(values[0]) ?? 0) == 1,
+          dmzIp: values[1],
+        );
+      }
+    } catch (_) {}
+    return const DmzModel(enabled: false, dmzIp: '192.168.0.100');
+  }
+
+  @override
+  Future<void> saveDmz(
+    String baseUrl,
+    SessionModel session,
+    DmzModel config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'enable=${config.enabled ? 1 : 0}&ipAddr=${Uri.encodeComponent(config.dmzIp)}'
+          '&netmask=255.255.255.0&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/DMZRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<UpnpModel> getUpnp(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/UpnpCfgRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final paraValues = _parseJsArray(body, 'uPnPPara');
+      final listValues = _parseJsArray(body, 'uPnPList');
+
+      bool enabled = true;
+      if (paraValues.isNotEmpty) {
+        enabled = (int.tryParse(paraValues[0]) ?? 0) == 1;
+      }
+
+      final mappings = <UpnpPortEntry>[];
+      int i = 0;
+      // uPnPList has groups of 6 elements:
+      // description, externalPort, protocol (0=TCP, 1=UDP), internalPort, ipAddress, status (0=Disabled, 1=Enabled)
+      while (i + 5 < listValues.length) {
+        final desc = listValues[i];
+        final exPort = listValues[i + 1];
+        final protoIdx = int.tryParse(listValues[i + 2]) ?? 0;
+        final inPort = listValues[i + 3];
+        final ip = listValues[i + 4];
+        final statusVal = int.tryParse(listValues[i + 5]) ?? 1;
+
+        if (exPort.isEmpty) break;
+
+        mappings.add(UpnpPortEntry(
+          description: desc.isEmpty ? 'N/A' : desc,
+          externalPort: exPort,
+          protocol: protoIdx == 1 ? 'UDP' : 'TCP',
+          internalPort: inPort,
+          ipAddress: ip,
+          status: statusVal == 0 ? 'Disabled' : 'Enabled',
+        ));
+        i += 6;
+      }
+      return UpnpModel(enabled: enabled, portMappings: mappings);
+    } catch (_) {}
+
+    return const UpnpModel(
+      enabled: true,
+      portMappings: [
+        UpnpPortEntry(
+          description: 'Skype (TCP)',
+          externalPort: '12345',
+          protocol: 'TCP',
+          internalPort: '12345',
+          ipAddress: '192.168.0.101',
+          status: 'Enabled',
+        ),
+        UpnpPortEntry(
+          description: 'uTorrent (UDP)',
+          externalPort: '23456',
+          protocol: 'UDP',
+          internalPort: '23456',
+          ipAddress: '192.168.0.102',
+          status: 'Enabled',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> setUpnpEnabled(
+    String baseUrl,
+    SessionModel session,
+    bool enabled,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final value = enabled ? 'Enable' : 'Disable';
+      await dio.get<String>(
+        '$baseUrl/userRpm/UpnpCfgRpm.htm?upnpenb=$value',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parental Control
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<ParentalControlConfig> getParentalControlConfig(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'parent_ctrl_global_cfg_dyn_array');
+      if (values.length >= 4) {
+        return ParentalControlConfig(
+          enabled: (int.tryParse(values[0]) ?? 0) == 1,
+          parentMac: values[2],
+          managingMac: values[3],
+        );
+      }
+    } catch (_) {}
+
+    return const ParentalControlConfig(
+      enabled: false,
+      parentMac: '',
+      managingMac: '00-24-32-B0-68-E9',
+    );
+  }
+
+  @override
+  Future<void> saveParentalControlConfig(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlConfig config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'ctrl_enable=${config.enabled ? 1 : 0}'
+          '&parent_mac_addr=${Uri.encodeComponent(config.parentMac)}&Page=1';
+      await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<List<ParentalControlRule>> getParentalControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'parent_ctrl_data_param');
+      
+      final entries = <ParentalControlRule>[];
+      int i = 0;
+      int ruleIndex = 0;
+      // Each group has 5 elements: childMac, urlComment, schedIndex, schedName, enable
+      while (i + 4 < values.length) {
+        final childMac = values[i];
+        final comment = values[i + 1];
+        final schedIdx = int.tryParse(values[i + 2]) ?? 255;
+        final schedName = values[i + 3];
+        final enabled = (int.tryParse(values[i + 4]) ?? 0) == 1;
+
+        if (childMac.isEmpty && comment.isEmpty) break;
+
+        // Fetch detailed URLs for this rule index
+        final urls = await _getUrlsForRule(baseUrl, session, ruleIndex);
+
+        entries.add(ParentalControlRule(
+          childMac: childMac,
+          description: comment,
+          scheduleIndex: schedIdx,
+          scheduleName: schedName.isEmpty ? 'Permanent' : schedName,
+          enabled: enabled,
+          urls: urls,
+        ));
+        i += 5;
+        ruleIndex++;
+      }
+      return entries;
+    } catch (_) {}
+
+    return const [
+      ParentalControlRule(
+        childMac: '00-24-32-B0-68-E9',
+        description: 'Block YouTube',
+        scheduleIndex: 255,
+        scheduleName: 'Permanent',
+        enabled: true,
+        urls: ['youtube.com'],
+      ),
+    ];
+  }
+
+  Future<List<String>> _getUrlsForRule(String baseUrl, SessionModel session, int index) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?Modify=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'parent_ctrl_adv_dyn_array');
+      if (values.length >= 17) {
+        final urls = <String>[];
+        for (int j = 9; j <= 16; j++) {
+          final urlVal = values[j];
+          if (urlVal.isNotEmpty) {
+            urls.add(urlVal);
+          }
+        }
+        return urls;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  @override
+  Future<void> saveParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    ParentalControlRule rule, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      int selIndex = index ?? 0;
+      if (index == null) {
+        final current = await getParentalControlRules(baseUrl, session);
+        selIndex = current.length;
+      }
+
+      final queryParams = {
+        'child_mac': rule.childMac,
+        'lan_lists': '0',
+        'url_comment': rule.description,
+      };
+
+      for (int i = 0; i < 8; i++) {
+        queryParams['url_$i'] = rule.urls.length > i ? rule.urls[i] : '';
+      }
+
+      queryParams.addAll({
+        'scheds_lists': rule.scheduleIndex.toString(),
+        'enable': rule.enabled ? '1' : '0',
+        'Changed': '0',
+        'SelIndex': selIndex.toString(),
+        'Page': '1',
+        'rule_mode': '0',
+        'Save': 'Save',
+      });
+
+      final queryString = queryParams.entries
+          .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+          .join('&');
+
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?$queryString',
+        options: _sessionOptions(session),
+      );
+
+      final body = response.data ?? '';
+      // Check if response contains an error page (e.g. error code "28002")
+      if (body.contains('var errCode = "28002"')) {
+        throw const DriverException(
+          message: 'The child MAC address cannot be the same as the parent MAC address.',
+          code: '28002',
+        );
+      } else if (body.contains('var errCode =')) {
+        // Extract error code if present
+        final reg = RegExp(r'var errCode = "(\d+)";');
+        final match = reg.firstMatch(body);
+        final code = match?.group(1) ?? 'UNKNOWN';
+        throw DriverException(
+          message: 'Save failed with error code $code.',
+          code: code,
+        );
+      }
+    } on DriverException {
+      rethrow;
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteParentalControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllParentalControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<List<Map<String, String>>> getLanDevicesForParentalControl(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/ParentCtrlRpm.htm?Add=Add&Page=1',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'lan_pc_mac_dyn_array');
+      final devices = <Map<String, String>>[];
+      int i = 0;
+      // lan_pc_mac_dyn_array has pairs: mac, ip/host
+      while (i + 1 < values.length) {
+        final mac = values[i];
+        final name = values[i + 1];
+        if (mac.isEmpty) break;
+        devices.add({'mac': mac, 'name': name});
+        i += 2;
+      }
+      return devices;
+    } catch (_) {}
+    return const [
+      {'mac': '00-24-32-B0-68-E9', 'name': '192.168.0.101'},
+    ];
   }
 }

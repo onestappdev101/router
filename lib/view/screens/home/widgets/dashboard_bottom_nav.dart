@@ -17,7 +17,7 @@ class DashboardBottomNav extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: const Border(top: BorderSide(color: AppColors.border)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: BottomNavigationBar(
         currentIndex: currentIndex,

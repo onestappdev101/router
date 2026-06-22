@@ -47,7 +47,7 @@ class InternetCard extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('WAN Status',
+            Text('WAN Status',
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             StatusBadge(
               status: wan.isConnected == true ? StatusType.online : StatusType.offline,

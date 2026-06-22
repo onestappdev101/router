@@ -73,7 +73,7 @@ class _MacCloneScreenState extends State<MacCloneScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('MAC Clone settings saved successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -170,7 +170,7 @@ class _MacCloneScreenState extends State<MacCloneScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -196,7 +196,7 @@ class _MacCloneScreenState extends State<MacCloneScreen> {
                                   });
                                 },
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppColors.border),
+                                  side: BorderSide(color: AppColors.border),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
                                 child: Text(
@@ -217,7 +217,7 @@ class _MacCloneScreenState extends State<MacCloneScreen> {
                                   });
                                 },
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppColors.border),
+                                  side: BorderSide(color: AppColors.border),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
                                 child: Text(

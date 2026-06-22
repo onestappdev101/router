@@ -31,7 +31,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: Builder(
         builder: (context) {
           return IconButton(
-            icon: const Icon(Icons.menu_rounded, color: AppColors.textSecondary),
+            icon: Icon(Icons.menu_rounded, color: AppColors.textSecondary),
             tooltip: 'Open menu',
             onPressed: () {
               Scaffold.of(context).openDrawer();
@@ -45,7 +45,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: AppColors.primaryGradient,
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -63,7 +63,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+          icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
           tooltip: 'Refresh',
           onPressed: () {
             context.read<DashboardController>().refreshAll();

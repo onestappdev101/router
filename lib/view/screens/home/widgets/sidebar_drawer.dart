@@ -15,6 +15,11 @@ import '../../wireless/wireless_statistics_screen.dart';
 import '../../dhcp/dhcp_settings_screen.dart';
 import '../../dhcp/dhcp_client_list_screen.dart';
 import '../../dhcp/dhcp_address_reservation_screen.dart';
+import '../../forwarding/virtual_servers_screen.dart';
+import '../../forwarding/port_triggering_screen.dart';
+import '../../forwarding/dmz_screen.dart';
+import '../../forwarding/upnp_screen.dart';
+import '../../parental_control/parental_control_screen.dart';
 
 class SidebarDrawer extends StatelessWidget {
   const SidebarDrawer({super.key});
@@ -34,7 +39,7 @@ class SidebarDrawer extends StatelessWidget {
             // Drawer Header
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: AppColors.border, width: 1),
                 ),
@@ -45,7 +50,7 @@ class SidebarDrawer extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: AppColors.primaryGradient,
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -84,7 +89,7 @@ class SidebarDrawer extends StatelessWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.online,
                                 shape: BoxShape.circle,
                               ),
@@ -141,7 +146,7 @@ class SidebarDrawer extends StatelessWidget {
                       Navigator.pop(context);
                     },
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                     child: Divider(color: AppColors.divider),
                   ),
@@ -152,7 +157,7 @@ class SidebarDrawer extends StatelessWidget {
                       dividerColor: Colors.transparent,
                     ),
                     child: ExpansionTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.network_wifi_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -219,7 +224,7 @@ class SidebarDrawer extends StatelessWidget {
                       dividerColor: Colors.transparent,
                     ),
                     child: ExpansionTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.wifi_tethering_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -310,7 +315,7 @@ class SidebarDrawer extends StatelessWidget {
                       dividerColor: Colors.transparent,
                     ),
                     child: ExpansionTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.lan_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -369,13 +374,114 @@ class SidebarDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
+
+                  // Expandable Forwarding Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(
+                        Icons.swap_calls_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Forwarding',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.router_rounded,
+                          title: 'Virtual Servers',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const VirtualServersScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.notifications_active_rounded,
+                          title: 'Port Triggering',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const PortTriggeringScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.security_rounded,
+                          title: 'DMZ',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const DmzScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.sync_rounded,
+                          title: 'UPnP',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const UpnpScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    child: Divider(color: AppColors.divider),
+                  ),
+
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.family_restroom_rounded,
+                    title: 'Parental Control',
+                    isSelected: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<dynamic>(
+                          builder: (_) => const ParentalControlScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
 
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(color: AppColors.border, width: 1),
                 ),
@@ -383,7 +489,7 @@ class SidebarDrawer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.verified_user_rounded,
                     color: AppColors.textSecondary,
                     size: 16,

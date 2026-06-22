@@ -1,3 +1,8 @@
+import 'package:onest_router_solution/data/models/parental_control_model.dart';
+import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
+import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
+import 'package:onest_router_solution/data/models/dmz_model.dart';
+import 'package:onest_router_solution/data/models/upnp_model.dart';
 import 'package:onest_router_solution/data/models/wireless_settings_model.dart';
 import 'package:onest_router_solution/data/models/wireless_security_model.dart';
 import 'package:onest_router_solution/data/models/wireless_mac_filter_model.dart';
@@ -401,4 +406,113 @@ class GenericDriver implements RouterDriver {
 
   @override
   Future<void> deleteDhcpReservation(String baseUrl, SessionModel session, String macAddress) async {}
+
+  // ---------------------------------------------------------------------------
+  // Forwarding (Virtual Servers, Port Triggering, DMZ, UPnP)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<VirtualServerEntry>> getVirtualServers(String baseUrl, SessionModel session) async =>
+      const [
+        VirtualServerEntry(
+          externalPort: '80',
+          internalPort: '80',
+          ipAddress: '192.168.0.100',
+          protocol: 2,
+          enabled: true,
+        ),
+      ];
+
+  @override
+  Future<void> saveVirtualServer(
+    String baseUrl,
+    SessionModel session,
+    VirtualServerEntry entry, {
+    int? index,
+  }) async {}
+
+  @override
+  Future<void> deleteVirtualServer(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllVirtualServers(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<PortTriggerEntry>> getPortTriggers(String baseUrl, SessionModel session) async =>
+      const [
+        PortTriggerEntry(
+          triggerPort: '6112',
+          triggerProtocol: 2,
+          incomingPorts: '6112',
+          incomingProtocol: 2,
+          enabled: true,
+        ),
+      ];
+
+  @override
+  Future<void> savePortTrigger(
+    String baseUrl,
+    SessionModel session,
+    PortTriggerEntry entry, {
+    int? index,
+  }) async {}
+
+  @override
+  Future<void> deletePortTrigger(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllPortTriggers(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<DmzModel> getDmz(String baseUrl, SessionModel session) async =>
+      const DmzModel(enabled: false, dmzIp: '0.0.0.0');
+
+  @override
+  Future<void> saveDmz(String baseUrl, SessionModel session, DmzModel config) async {}
+
+  @override
+  Future<UpnpModel> getUpnp(String baseUrl, SessionModel session) async =>
+      const UpnpModel(enabled: true, portMappings: []);
+
+  @override
+  Future<void> setUpnpEnabled(String baseUrl, SessionModel session, bool enabled) async {}
+
+  // ---------------------------------------------------------------------------
+  // Parental Control
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<ParentalControlConfig> getParentalControlConfig(String baseUrl, SessionModel session) async =>
+      const ParentalControlConfig(enabled: false, parentMac: '', managingMac: '00-24-32-B0-68-E9');
+
+  @override
+  Future<void> saveParentalControlConfig(String baseUrl, SessionModel session, ParentalControlConfig config) async {}
+
+  @override
+  Future<List<ParentalControlRule>> getParentalControlRules(String baseUrl, SessionModel session) async =>
+      const [
+        ParentalControlRule(
+          childMac: '00-24-32-B0-68-E9',
+          description: 'Block YouTube',
+          scheduleIndex: 255,
+          scheduleName: 'Permanent',
+          enabled: true,
+          urls: ['youtube.com'],
+        ),
+      ];
+
+  @override
+  Future<void> saveParentalControlRule(String baseUrl, SessionModel session, ParentalControlRule rule, {int? index}) async {}
+
+  @override
+  Future<void> deleteParentalControlRule(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllParentalControlRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<Map<String, String>>> getLanDevicesForParentalControl(String baseUrl, SessionModel session) async =>
+      const [
+        {'mac': '00-24-32-B0-68-E9', 'name': '192.168.0.101'},
+      ];
 }

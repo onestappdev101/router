@@ -140,7 +140,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Wireless settings saved successfully'),
             backgroundColor: AppColors.success,
           ),
@@ -213,7 +213,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           validator: (val) {
@@ -237,7 +237,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _regions.entries.map((e) {
@@ -268,7 +268,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _channels.entries.map((e) {
@@ -299,7 +299,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _modes.entries.map((e) {
@@ -330,7 +330,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _widths.entries.map((e) {
@@ -361,7 +361,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             filled: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: AppColors.border),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                           ),
                           items: _rates.entries.map((e) {
