@@ -170,6 +170,19 @@ class DashboardController extends ChangeNotifier {
     _loadAllData();
   }
 
+  void logout() {
+    _session = null;
+    _routerInfo = null;
+    _repository = null;
+    _wifiInfo = null;
+    _wanInfo = null;
+    _connectedDevices = [];
+    _firmwareVersion = null;
+    _currentTabIndex = 0;
+    _error = null;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     super.dispose();

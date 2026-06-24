@@ -20,6 +20,12 @@ import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
 import 'package:onest_router_solution/data/models/dmz_model.dart';
 import 'package:onest_router_solution/data/models/upnp_model.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
+import 'package:onest_router_solution/data/models/ac_schedule_entry.dart';
+import 'package:onest_router_solution/data/models/ac_target_entry.dart';
+import 'package:onest_router_solution/data/models/ac_host_entry.dart';
+import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
+import 'package:onest_router_solution/data/models/static_route_entry.dart';
+import 'package:onest_router_solution/data/models/system_route_entry.dart';
 
 /// Repository that delegates all dashboard data operations to the provided
 /// [RouterDriver].
@@ -829,6 +835,475 @@ class DashboardRepository {
     } on DriverException catch (e) {
       throw NetworkException(
         message: 'Failed to get LAN devices: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Schedules
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of Access Control schedules.
+  Future<List<AcScheduleEntry>> getAccessControlSchedules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlSchedules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC schedules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds an Access Control schedule entry.
+  Future<void> saveAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    AcScheduleEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveAccessControlSchedule(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save AC schedule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes an Access Control schedule at the given index.
+  Future<void> deleteAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteAccessControlSchedule(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete AC schedule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all Access Control schedules.
+  Future<void> deleteAllAccessControlSchedules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllAccessControlSchedules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all AC schedules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Targets
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of Access Control targets.
+  Future<List<AcTargetEntry>> getAccessControlTargets(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlTargets(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC targets: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds an Access Control target entry.
+  Future<void> saveAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    AcTargetEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveAccessControlTarget(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save AC target: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes an Access Control target at the given index.
+  Future<void> deleteAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteAccessControlTarget(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete AC target: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all Access Control targets.
+  Future<void> deleteAllAccessControlTargets(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllAccessControlTargets(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all AC targets: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Hosts
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of Access Control hosts.
+  Future<List<AcHostEntry>> getAccessControlHosts(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlHosts(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC hosts: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds an Access Control host entry.
+  Future<void> saveAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    AcHostEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveAccessControlHost(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save AC host: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes an Access Control host at the given index.
+  Future<void> deleteAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteAccessControlHost(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete AC host: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all Access Control hosts.
+  Future<void> deleteAllAccessControlHosts(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllAccessControlHosts(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all AC hosts: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Rules
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of Access Control rules.
+  Future<List<AcRuleEntry>> getAccessControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Saves / adds an Access Control rule entry.
+  Future<void> saveAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    AcRuleEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveAccessControlRule(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save AC rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes an Access Control rule at the given index.
+  Future<void> deleteAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteAccessControlRule(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete AC rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Deletes all Access Control rules.
+  Future<void> deleteAllAccessControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllAccessControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all AC rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Enables all Access Control rules.
+  Future<void> enableAllAccessControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.enableAllAccessControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to enable all AC rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Disables all Access Control rules.
+  Future<void> disableAllAccessControlRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.disableAllAccessControlRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to disable all AC rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Sets the global Access Control config.
+  Future<void> setAccessControlGlobalConfig(
+    String baseUrl,
+    SessionModel session, {
+    required bool enableCtrl,
+    required int defRule,
+  }) async {
+    try {
+      await driver.setAccessControlGlobalConfig(baseUrl, session, enableCtrl: enableCtrl, defRule: defRule);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to set AC global config: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves schedule names for the rule form dropdown.
+  Future<List<String>> getAccessControlScheduleNames(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlScheduleNames(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC schedule names: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves host names for the rule form dropdown.
+  Future<List<String>> getAccessControlHostNames(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlHostNames(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC host names: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  /// Retrieves target names for the rule form dropdown.
+  Future<List<String>> getAccessControlTargetNames(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getAccessControlTargetNames(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get AC target names: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — Static Routing List
+  // ---------------------------------------------------------------------------
+
+  Future<List<StaticRouteEntry>> getStaticRoutes(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getStaticRoutes(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get static routes: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> saveStaticRoute(
+    String baseUrl,
+    SessionModel session,
+    StaticRouteEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveStaticRoute(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save static route: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteStaticRoute(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteStaticRoute(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete static route: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteAllStaticRoutes(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllStaticRoutes(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all static routes: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> enableAllStaticRoutes(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.enableAllStaticRoutes(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to enable all static routes: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> disableAllStaticRoutes(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.disableAllStaticRoutes(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to disable all static routes: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — System Routing Table
+  // ---------------------------------------------------------------------------
+
+  Future<List<SystemRouteEntry>> getSystemRoutes(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getSystemRoutes(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get system routes: ${e.message}',
         code: e.code,
       );
     }

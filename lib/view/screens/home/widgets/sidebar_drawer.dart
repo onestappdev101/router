@@ -20,6 +20,8 @@ import '../../forwarding/port_triggering_screen.dart';
 import '../../forwarding/dmz_screen.dart';
 import '../../forwarding/upnp_screen.dart';
 import '../../parental_control/parental_control_screen.dart';
+import '../../access_control/access_control_screen.dart';
+import '../../advanced_routing/advanced_routing_screen.dart';
 
 class SidebarDrawer extends StatelessWidget {
   const SidebarDrawer({super.key});
@@ -455,9 +457,141 @@ class SidebarDrawer extends StatelessWidget {
                     ),
                   ),
 
+                  // Expandable Advanced Routing Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(
+                        Icons.route_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Advanced Routing',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.list_alt_rounded,
+                          title: 'Routing List',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AdvancedRoutingScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.table_chart_rounded,
+                          title: 'System Routing Table',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AdvancedRoutingScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                     child: Divider(color: AppColors.divider),
+                  ),
+
+                  // Expandable Access Control Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(
+                        Icons.security_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Access Control',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.schedule_rounded,
+                          title: 'Schedule',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AccessControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.track_changes_rounded,
+                          title: 'Target',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AccessControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.computer_rounded,
+                          title: 'Host',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AccessControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.rule_rounded,
+                          title: 'Rule',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const AccessControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
 
                   _buildDrawerItem(

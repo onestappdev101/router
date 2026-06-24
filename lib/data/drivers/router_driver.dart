@@ -19,6 +19,12 @@ import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
 import 'package:onest_router_solution/data/models/dmz_model.dart';
 import 'package:onest_router_solution/data/models/upnp_model.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
+import 'package:onest_router_solution/data/models/ac_schedule_entry.dart';
+import 'package:onest_router_solution/data/models/ac_target_entry.dart';
+import 'package:onest_router_solution/data/models/ac_host_entry.dart';
+import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
+import 'package:onest_router_solution/data/models/static_route_entry.dart';
+import 'package:onest_router_solution/data/models/system_route_entry.dart';
 
 /// Abstract contract that every router-specific driver must implement.
 ///
@@ -322,4 +328,142 @@ abstract class RouterDriver {
 
   /// Retrieves list of LAN devices (MAC, IP) from parental control page context.
   Future<List<Map<String, String>>> getLanDevicesForParentalControl(String baseUrl, SessionModel session);
+
+  // ---------------------------------------------------------------------------
+  // Access Control
+  // ---------------------------------------------------------------------------
+
+  /// Retrieves the list of Access Control schedules.
+  Future<List<AcScheduleEntry>> getAccessControlSchedules(String baseUrl, SessionModel session);
+
+  /// Saves / adds an Access Control schedule entry.
+  Future<void> saveAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    AcScheduleEntry entry, {
+    int? index,
+  });
+
+  /// Deletes an Access Control schedule at the given index.
+  Future<void> deleteAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all Access Control schedules.
+  Future<void> deleteAllAccessControlSchedules(String baseUrl, SessionModel session);
+
+  /// Retrieves the list of Access Control targets.
+  Future<List<AcTargetEntry>> getAccessControlTargets(String baseUrl, SessionModel session);
+
+  /// Saves / adds an Access Control target entry.
+  Future<void> saveAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    AcTargetEntry entry, {
+    int? index,
+  });
+
+  /// Deletes an Access Control target at the given index.
+  Future<void> deleteAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all Access Control targets.
+  Future<void> deleteAllAccessControlTargets(String baseUrl, SessionModel session);
+
+  /// Retrieves the list of Access Control hosts.
+  Future<List<AcHostEntry>> getAccessControlHosts(String baseUrl, SessionModel session);
+
+  /// Saves / adds an Access Control host entry.
+  Future<void> saveAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    AcHostEntry entry, {
+    int? index,
+  });
+
+  /// Deletes an Access Control host at the given index.
+  Future<void> deleteAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all Access Control hosts.
+  Future<void> deleteAllAccessControlHosts(String baseUrl, SessionModel session);
+
+  /// Retrieves the list of Access Control rules.
+  Future<List<AcRuleEntry>> getAccessControlRules(String baseUrl, SessionModel session);
+
+  /// Saves / adds an Access Control rule entry.
+  Future<void> saveAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    AcRuleEntry entry, {
+    int? index,
+  });
+
+  /// Deletes an Access Control rule at the given index.
+  Future<void> deleteAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  );
+
+  /// Deletes all Access Control rules.
+  Future<void> deleteAllAccessControlRules(String baseUrl, SessionModel session);
+
+  /// Enables all Access Control rules.
+  Future<void> enableAllAccessControlRules(String baseUrl, SessionModel session);
+
+  /// Disables all Access Control rules.
+  Future<void> disableAllAccessControlRules(String baseUrl, SessionModel session);
+
+  /// Sets the global Access Control config (enable/disable, default rule).
+  Future<void> setAccessControlGlobalConfig(
+    String baseUrl,
+    SessionModel session, {
+    required bool enableCtrl,
+    required int defRule,
+  });
+
+  /// Retrieves the names of schedules (for rule form dropdown).
+  Future<List<String>> getAccessControlScheduleNames(String baseUrl, SessionModel session);
+
+  /// Retrieves the names of hosts (for rule form dropdown).
+  Future<List<String>> getAccessControlHostNames(String baseUrl, SessionModel session);
+
+  /// Retrieves the names of targets (for rule form dropdown).
+  Future<List<String>> getAccessControlTargetNames(String baseUrl, SessionModel session);
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — Static Routing List
+  // ---------------------------------------------------------------------------
+
+  Future<List<StaticRouteEntry>> getStaticRoutes(String baseUrl, SessionModel session);
+
+  Future<void> saveStaticRoute(
+    String baseUrl,
+    SessionModel session,
+    StaticRouteEntry entry, {
+    int? index,
+  });
+
+  Future<void> deleteStaticRoute(String baseUrl, SessionModel session, int index);
+
+  Future<void> deleteAllStaticRoutes(String baseUrl, SessionModel session);
+
+  Future<void> enableAllStaticRoutes(String baseUrl, SessionModel session);
+
+  Future<void> disableAllStaticRoutes(String baseUrl, SessionModel session);
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — System Routing Table (read-only)
+  // ---------------------------------------------------------------------------
+
+  Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session);
 }

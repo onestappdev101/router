@@ -24,6 +24,9 @@ import 'package:onest_router_solution/provider/controllers/port_triggering_contr
 import 'package:onest_router_solution/provider/controllers/dmz_controller.dart';
 import 'package:onest_router_solution/provider/controllers/upnp_controller.dart';
 import 'package:onest_router_solution/provider/controllers/parental_control_controller.dart';
+import 'package:onest_router_solution/provider/controllers/access_control_controller.dart';
+import 'package:onest_router_solution/provider/controllers/advanced_routing_controller.dart';
+import 'provider/controllers/theme_controller.dart';
 import 'view/screens/welcome/welcome_screen.dart';
 import 'view/screens/onboarding/onboarding_screen.dart';
 import 'view/screens/setup/setup_screen.dart';
@@ -97,6 +100,15 @@ void main() {
         ChangeNotifierProvider<ParentalControlController>(
           create: (_) => ParentalControlController(),
         ),
+        ChangeNotifierProvider<AccessControlController>(
+          create: (_) => AccessControlController(),
+        ),
+        ChangeNotifierProvider<AdvancedRoutingController>(
+          create: (_) => AdvancedRoutingController(),
+        ),
+        ChangeNotifierProvider<ThemeController>(
+          create: (_) => ThemeController(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -108,12 +120,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ONEST Router Solution',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
- //     theme: FlexThemeData.light(scheme: FlexScheme.mandyRed),
-      home: _AppRoot(),
+    return Consumer<ThemeController>(
+      builder: (context, themeCtrl, _) {
+        return MaterialApp(
+          title: 'ONEST Router Solution',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: _AppRoot(),
+        );
+      },
     );
   }
 }
@@ -160,6 +175,20 @@ class _AppRootState extends State<_AppRoot> {
   Widget build(BuildContext context) {
     final setupController = Provider.of<SetupController>(context);
     final fallbackController = Provider.of<FallbackController>(context);
+    final dashboardController = Provider.of<DashboardController>(context);
+
+    // If the dashboard session is null and we are not showing any initialization screen,
+    // it means the user has logged out. We reset our navigation and setup controller.
+    if (dashboardController.session == null && !_showWelcome && !_showOnboarding && !_showSetup) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setupController.resetSetup();
+        setState(() {
+          _showWelcome = true;
+          _showOnboarding = false;
+          _showSetup = false;
+        });
+      });
+    }
 
     // Propagate errors from SetupController to FallbackController
     if (setupController.errorCode != null && !fallbackController.hasError) {

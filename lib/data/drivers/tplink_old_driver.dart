@@ -24,6 +24,12 @@ import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
 import 'package:onest_router_solution/data/models/dmz_model.dart';
 import 'package:onest_router_solution/data/models/upnp_model.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
+import 'package:onest_router_solution/data/models/ac_schedule_entry.dart';
+import 'package:onest_router_solution/data/models/ac_target_entry.dart';
+import 'package:onest_router_solution/data/models/ac_host_entry.dart';
+import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
+import 'package:onest_router_solution/data/models/static_route_entry.dart';
+import 'package:onest_router_solution/data/models/system_route_entry.dart';
 import 'package:onest_router_solution/data/services/dio_client.dart';
 
 /// Driver for legacy TP-Link routers (Archer C-series with older firmware).
@@ -2140,5 +2146,565 @@ class TplinkOldDriver implements RouterDriver {
     return const [
       {'mac': '00-24-32-B0-68-E9', 'name': '192.168.0.101'},
     ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Schedules
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<AcScheduleEntry>> getAccessControlSchedules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlTimeSchedRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'timeSchedList');
+      // timeSchedList groups of 13: name, Sun, Mon, Tue, Wed, Thu, Fri, Sat, ?, ?, start, end, ?, ?
+      final entries = <AcScheduleEntry>[];
+      int i = 0;
+      while (i + 12 < values.length) {
+        final name = values[i];
+        if (name.isEmpty) break;
+        final dayMask = (int.tryParse(values[i + 1]) ?? 0) << 0 |
+            (int.tryParse(values[i + 2]) ?? 0) << 1 |
+            (int.tryParse(values[i + 3]) ?? 0) << 2 |
+            (int.tryParse(values[i + 4]) ?? 0) << 3 |
+            (int.tryParse(values[i + 5]) ?? 0) << 4 |
+            (int.tryParse(values[i + 6]) ?? 0) << 5 |
+            (int.tryParse(values[i + 7]) ?? 0) << 6;
+        final startTime = values[i + 10];
+        final endTime = values[i + 11];
+        entries.add(AcScheduleEntry(
+          name: name,
+          dayMask: dayMask,
+          startTime: startTime,
+          endTime: endTime,
+        ));
+        i += 13;
+      }
+      return entries;
+    } catch (_) {}
+
+    return const [];
+  }
+
+  @override
+  Future<void> saveAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    AcScheduleEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'time_sched_name=${Uri.encodeComponent(entry.name)}'
+          '&day_type=${entry.dayMask}'
+          '&time_sched_start_time=${entry.startTime}'
+          '&time_sched_end_time=${entry.endTime}'
+          '&Changed=0&SelIndex=$selIndex&fromAdd=0&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlTimeSchedRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccessControlSchedule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlTimeSchedRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllAccessControlSchedules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlTimeSchedRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Targets
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<AcTargetEntry>> getAccessControlTargets(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessTargetsRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'access_targets_data_param');
+      // groups of 5: type, name, description, "", ?, ?
+      final entries = <AcTargetEntry>[];
+      int i = 0;
+      while (i + 4 < values.length) {
+        final type = int.tryParse(values[i]) ?? 1;
+        final name = values[i + 1];
+        if (name.isEmpty) break;
+        final desc = values[i + 2];
+        // Parse description like "192.168.0.100/1 - 65535"
+        final ipMatch = RegExp(r'^([\d\.]+)(?:\/(\d+))?(?:\s*-\s*(\d+))?').firstMatch(desc);
+        final ipStart = ipMatch?.group(1) ?? desc;
+        final portStart = int.tryParse(ipMatch?.group(2) ?? '') ?? 1;
+        final portEnd = int.tryParse(ipMatch?.group(3) ?? '') ?? 65535;
+        entries.add(AcTargetEntry(
+          type: type,
+          name: name,
+          description: desc,
+          ipStart: ipStart,
+          ipEnd: ipStart,
+          portStart: portStart,
+          portEnd: portEnd,
+        ));
+        i += 5;
+      }
+      return entries;
+    } catch (_) {}
+
+    return const [];
+  }
+
+  @override
+  Future<void> saveAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    AcTargetEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'target_type=1'
+          '&targets_lists_name=${Uri.encodeComponent(entry.name)}'
+          '&dst_ip_start=${entry.ipStart}'
+          '&dst_ip_end=${entry.ipEnd}'
+          '&dst_port_start=${entry.portStart}'
+          '&dst_port_end=${entry.portEnd}'
+          '&proto=${entry.protocol}'
+          '&Commonport=0'
+          '&url_0=&url_1=&url_2=&url_3='
+          '&Changed=0&SelIndex=$selIndex&fromAdd=0&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessTargetsRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccessControlTarget(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessTargetsRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllAccessControlTargets(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessTargetsRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Hosts
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<AcHostEntry>> getAccessControlHosts(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlHostsListsRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'hosts_lists_data_param');
+      // groups of 6: type, name, ipStart, ipEnd, macAddr, ?, ?
+      final entries = <AcHostEntry>[];
+      int i = 0;
+      while (i + 5 < values.length) {
+        final type = int.tryParse(values[i]) ?? 1;
+        final name = values[i + 1];
+        if (name.isEmpty) break;
+        final ipStart = values[i + 2];
+        final ipEnd = values[i + 3];
+        final macAddr = values[i + 4];
+        entries.add(AcHostEntry(
+          type: type,
+          name: name,
+          ipStart: ipStart,
+          ipEnd: ipEnd,
+          macAddress: macAddr,
+        ));
+        i += 6;
+      }
+      return entries;
+    } catch (_) {}
+
+    return const [];
+  }
+
+  @override
+  Future<void> saveAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    AcHostEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'addr_type=${entry.type}'
+          '&hosts_lists_name=${Uri.encodeComponent(entry.name)}'
+          '&src_ip_start=${entry.ipStart}'
+          '&src_ip_end=${entry.ipEnd}'
+          '&mac_addr=${Uri.encodeComponent(entry.macAddress)}'
+          '&Changed=0&SelIndex=$selIndex&fromAdd=0&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlHostsListsRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccessControlHost(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlHostsListsRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllAccessControlHosts(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlHostsListsRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Access Control — Rules
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<AcRuleEntry>> getAccessControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'access_rules_data_param');
+      // groups of 8: name, hostIdx, targetIdx, scheduleIdx, hostName, targetName, scheduleName, enabled
+      final entries = <AcRuleEntry>[];
+      int i = 0;
+      while (i + 7 < values.length) {
+        final name = values[i];
+        if (name.isEmpty) break;
+        final hostIdx = int.tryParse(values[i + 1]) ?? 255;
+        final targetIdx = int.tryParse(values[i + 2]) ?? 255;
+        final schedIdx = int.tryParse(values[i + 3]) ?? 255;
+        final hostName = values[i + 4];
+        final targetName = values[i + 5];
+        final schedName = values[i + 6];
+        final enabled = (int.tryParse(values[i + 7]) ?? 0) == 1;
+        entries.add(AcRuleEntry(
+          name: name,
+          hostIndex: hostIdx,
+          targetIndex: targetIdx,
+          scheduleIndex: schedIdx,
+          hostName: hostName,
+          targetName: targetName,
+          scheduleName: schedName,
+          enabled: enabled,
+        ));
+        i += 8;
+      }
+      return entries;
+    } catch (_) {}
+
+    return const [];
+  }
+
+  @override
+  Future<void> saveAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    AcRuleEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'rule_name=${Uri.encodeComponent(entry.name)}'
+          '&hosts_lists=${entry.hostIndex}'
+          '&targets_lists=${entry.targetIndex}'
+          '&scheds_lists=${entry.scheduleIndex}'
+          '&enable=${entry.enabled ? 1 : 0}'
+          '&Changed=0&SelIndex=$selIndex&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccessControlRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllAccessControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> enableAllAccessControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm?doAll=EnAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> disableAllAccessControlRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm?doAll=DisAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> setAccessControlGlobalConfig(
+    String baseUrl,
+    SessionModel session, {
+    required bool enableCtrl,
+    required int defRule,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/AccessCtrlAccessRulesRpm.htm'
+        '?enableCtrl=${enableCtrl ? 1 : 0}&defRule=$defRule&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<List<String>> getAccessControlScheduleNames(String baseUrl, SessionModel session) async {
+    final entries = await getAccessControlSchedules(baseUrl, session);
+    return entries.map((e) => e.name).toList();
+  }
+
+  @override
+  Future<List<String>> getAccessControlHostNames(String baseUrl, SessionModel session) async {
+    final entries = await getAccessControlHosts(baseUrl, session);
+    return entries.map((e) => e.name).toList();
+  }
+
+  @override
+  Future<List<String>> getAccessControlTargetNames(String baseUrl, SessionModel session) async {
+    final entries = await getAccessControlTargets(baseUrl, session);
+    return entries.map((e) => e.name).toList();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — Static Routing List
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<StaticRouteEntry>> getStaticRoutes(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'routeList');
+      // routeList groups of 6: ip, mask, gateway, state(1=enabled), 0, 0
+      final entries = <StaticRouteEntry>[];
+      int i = 0;
+      while (i + 5 < values.length) {
+        final ip = values[i];
+        if (ip.isEmpty) break;
+        final mask = values[i + 1];
+        final gateway = values[i + 2];
+        final enabled = (int.tryParse(values[i + 3]) ?? 0) == 1;
+        entries.add(StaticRouteEntry(ip: ip, mask: mask, gateway: gateway, enabled: enabled));
+        i += 6;
+      }
+      return entries;
+    } catch (_) {}
+    return const [];
+  }
+
+  @override
+  Future<void> saveStaticRoute(
+    String baseUrl,
+    SessionModel session,
+    StaticRouteEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'Ip=${Uri.encodeComponent(entry.ip)}'
+          '&Mask=${Uri.encodeComponent(entry.mask)}'
+          '&Gateway=${Uri.encodeComponent(entry.gateway)}'
+          '&State=${entry.enabled ? 1 : 0}'
+          '&Changed=0&SelIndex=$selIndex&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteStaticRoute(String baseUrl, SessionModel session, int index) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm?Del=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllStaticRoutes(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> enableAllStaticRoutes(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm?doAll=EnAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> disableAllStaticRoutes(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/StaticRouteTableRpm.htm?doAll=DisAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Advanced Routing — System Routing Table (read-only)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/SysRouteTableRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'SysRouteTable');
+      // SysRouteTable groups of 6: destination, netmask, gateway, interface, 0, 0
+      final entries = <SystemRouteEntry>[];
+      int i = 0;
+      while (i + 5 < values.length) {
+        final destination = values[i];
+        if (destination.isEmpty) break;
+        final netmask = values[i + 1];
+        final gateway = values[i + 2];
+        final interface_ = values[i + 3];
+        entries.add(SystemRouteEntry(
+          destination: destination,
+          netmask: netmask,
+          gateway: gateway,
+          interface_: interface_,
+        ));
+        i += 6;
+      }
+      return entries;
+    } catch (_) {}
+    return const [];
   }
 }

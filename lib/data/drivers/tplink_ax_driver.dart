@@ -1,3 +1,9 @@
+import 'package:onest_router_solution/data/models/ac_schedule_entry.dart';
+import 'package:onest_router_solution/data/models/ac_target_entry.dart';
+import 'package:onest_router_solution/data/models/ac_host_entry.dart';
+import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
+import 'package:onest_router_solution/data/models/static_route_entry.dart';
+import 'package:onest_router_solution/data/models/system_route_entry.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
 import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
 import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
@@ -659,4 +665,95 @@ class TplinkAxDriver implements RouterDriver {
       const [
         {'mac': '00-24-32-B0-68-E9', 'name': '192.168.0.101'},
       ];
+
+  // ---------------------------------------------------------------------------
+  // Access Control stubs
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<AcScheduleEntry>> getAccessControlSchedules(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveAccessControlSchedule(String baseUrl, SessionModel session, AcScheduleEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteAccessControlSchedule(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllAccessControlSchedules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<AcTargetEntry>> getAccessControlTargets(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveAccessControlTarget(String baseUrl, SessionModel session, AcTargetEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteAccessControlTarget(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllAccessControlTargets(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<AcHostEntry>> getAccessControlHosts(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveAccessControlHost(String baseUrl, SessionModel session, AcHostEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteAccessControlHost(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllAccessControlHosts(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<AcRuleEntry>> getAccessControlRules(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveAccessControlRule(String baseUrl, SessionModel session, AcRuleEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteAccessControlRule(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllAccessControlRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableAllAccessControlRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> disableAllAccessControlRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> setAccessControlGlobalConfig(String baseUrl, SessionModel session, {required bool enableCtrl, required int defRule}) async {}
+
+  @override
+  Future<List<String>> getAccessControlScheduleNames(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<List<String>> getAccessControlHostNames(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<List<String>> getAccessControlTargetNames(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<List<StaticRouteEntry>> getStaticRoutes(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveStaticRoute(String baseUrl, SessionModel session, StaticRouteEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteStaticRoute(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllStaticRoutes(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableAllStaticRoutes(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> disableAllStaticRoutes(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session) async => const [];
 }

@@ -7,18 +7,29 @@ abstract final class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: ColorScheme.dark(
-        primary: AppColors.primary,
-        secondary: AppColors.secondary,
-        surface: AppColors.surface,
-        error: AppColors.error,
-        onPrimary: AppColors.onPrimary,
-        onSecondary: AppColors.onSecondary,
-        onSurface: AppColors.onSurface,
-        onError: AppColors.onError,
-      ),
+      colorScheme: AppColors.isDark
+          ? ColorScheme.dark(
+              primary: AppColors.primary,
+              secondary: AppColors.secondary,
+              surface: AppColors.surface,
+              error: AppColors.error,
+              onPrimary: AppColors.onPrimary,
+              onSecondary: AppColors.onSecondary,
+              onSurface: AppColors.onSurface,
+              onError: AppColors.onError,
+            )
+          : ColorScheme.light(
+              primary: AppColors.primary,
+              secondary: AppColors.secondary,
+              surface: AppColors.surface,
+              error: AppColors.error,
+              onPrimary: AppColors.onPrimary,
+              onSecondary: AppColors.onSecondary,
+              onSurface: AppColors.onSurface,
+              onError: AppColors.onError,
+            ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
@@ -32,7 +43,7 @@ abstract final class AppTheme {
         ),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
+          statusBarIconBrightness: AppColors.isDark ? Brightness.light : Brightness.dark,
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
@@ -63,6 +74,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surfaceVariant,
           foregroundColor: AppColors.primary,
           side: BorderSide(color: AppColors.primary),
           minimumSize: const Size(double.infinity, 52),
@@ -72,7 +84,10 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          backgroundColor: AppColors.surfaceElevated,
           foregroundColor: AppColors.primary,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: AppTextStyle.label,
         ),
       ),
