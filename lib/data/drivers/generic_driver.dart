@@ -4,6 +4,8 @@ import 'package:onest_router_solution/data/models/ac_host_entry.dart';
 import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
 import 'package:onest_router_solution/data/models/static_route_entry.dart';
 import 'package:onest_router_solution/data/models/system_route_entry.dart';
+import 'package:onest_router_solution/data/models/bandwidth_settings.dart';
+import 'package:onest_router_solution/data/models/bandwidth_rule_entry.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
 import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
 import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
@@ -15,6 +17,11 @@ import 'package:onest_router_solution/data/models/wireless_mac_filter_model.dart
 import 'package:onest_router_solution/data/models/wireless_advanced_model.dart';
 import 'package:onest_router_solution/data/models/wireless_station_entry.dart';
 import 'dart:convert';
+
+import 'package:onest_router_solution/data/models/time_model.dart';
+import 'package:onest_router_solution/data/models/software_upgrade_model.dart';
+import 'package:onest_router_solution/data/models/backup_restore_model.dart';
+import 'package:onest_router_solution/data/models/password_model.dart';
 
 import 'package:dio/dio.dart';
 import 'package:onest_router_solution/core/exceptions/app_exceptions.dart';
@@ -31,6 +38,9 @@ import 'package:onest_router_solution/data/services/dio_client.dart';
 import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
 import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
+import 'package:onest_router_solution/data/models/arp_entry.dart';
+import 'package:onest_router_solution/data/models/binding_entry.dart';
+import 'package:onest_router_solution/data/models/ddns_config.dart';
 
 /// Fallback driver for unrecognised routers.
 ///
@@ -612,4 +622,133 @@ class GenericDriver implements RouterDriver {
 
   @override
   Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<BandwidthSettings> getBandwidthSettings(String baseUrl, SessionModel session) async => const BandwidthSettings();
+
+  @override
+  Future<void> saveBandwidthSettings(String baseUrl, SessionModel session, BandwidthSettings settings) async {}
+
+  @override
+  Future<List<BandwidthRuleEntry>> getBandwidthRules(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveBandwidthRule(String baseUrl, SessionModel session, BandwidthRuleEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteBandwidthRule(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllBandwidthRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableBandwidthRule(String baseUrl, SessionModel session, {required int id, required bool enabled}) async {}
+
+  @override
+  Future<List<ArpEntry>> getArpList(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> bindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {}
+
+  @override
+  Future<void> unbindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {}
+
+  @override
+  Future<List<BindingEntry>> getBindingEntries(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveBindingEntry(String baseUrl, SessionModel session, BindingEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteBindingEntry(String baseUrl, SessionModel session, int id) async {}
+
+  @override
+  Future<void> deleteAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> disableAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableBindingEntry(String baseUrl, SessionModel session, {required int id, required bool enabled}) async {}
+
+  @override
+  Future<DdnsConfig> getDdnsConfig(String baseUrl, SessionModel session) async => const DdnsConfig();
+
+  @override
+  Future<void> saveDdnsConfig(String baseUrl, SessionModel session, DdnsConfig config) async {}
+
+  @override
+  Future<void> loginDdns(String baseUrl, SessionModel session, DdnsConfig config) async {}
+
+  // ---------------------------------------------------------------------------
+  // System Tools
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<TimeModel> getSystemTime(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemTime not supported on this device');
+  }
+
+  @override
+  Future<void> setSystemTime(String baseUrl, SessionModel session, TimeModel config) async {
+    throw UnimplementedError('setSystemTime not supported on this device');
+  }
+
+  @override
+  Future<String> getDiagnostics(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getDiagnostics not supported on this device');
+  }
+
+  @override
+  Future<String> ping(String baseUrl, SessionModel session, String address) async {
+    throw UnimplementedError('ping not supported on this device');
+  }
+
+  @override
+  Future<String> traceroute(String baseUrl, SessionModel session, String address) async {
+    throw UnimplementedError('traceroute not supported on this device');
+  }
+
+  @override
+  Future<void> factoryReset(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('factoryReset not supported on this device');
+  }
+
+  @override
+  Future<String> getFirmwareUpgradeInfo(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getFirmwareUpgradeInfo not supported on this device');
+  }
+
+  @override
+  Future<void> upgradeFirmware(String baseUrl, SessionModel session, SoftwareUpgradeModel config) async {
+    throw UnimplementedError('upgradeFirmware not supported on this device');
+  }
+
+  @override
+  Future<void> backupConfig(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('backupConfig not supported on this device');
+  }
+
+  @override
+  Future<void> restoreConfig(String baseUrl, SessionModel session, BackupRestoreModel config) async {
+    throw UnimplementedError('restoreConfig not supported on this device');
+  }
+
+  @override
+  Future<void> changeLoginPassword(String baseUrl, SessionModel session, PasswordModel config) async {
+    throw UnimplementedError('changeLoginPassword not supported on this device');
+  }
+
+  @override
+  Future<String> getSystemLogs(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemLogs not supported on this device');
+  }
+
+  @override
+  Future<String> getSystemStatistics(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemStatistics not supported on this device');
+  }
 }

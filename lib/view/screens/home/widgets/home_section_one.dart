@@ -36,6 +36,9 @@ class WifiCard extends StatelessWidget {
         child: AppLoadingWidget(message: 'Fetching Wi-Fi info...'),
       );
     }
+    if (ctrl.wifiState == AppState.error) {
+      return _errorWidget(ctrl);
+    }
     final wifi = ctrl.wifiInfo;
     if (wifi == null) {
       return const Padding(
@@ -122,8 +125,26 @@ class WifiCard extends StatelessWidget {
       ],
     );
   }
-}
 
+  Widget _errorWidget(DashboardController ctrl) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          const Icon(Icons.error_outline, color: Colors.orange, size: 28),
+          const SizedBox(height: 8),
+          const Text('Failed to load Wi-Fi data.'),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: ctrl.refreshAll,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class _EditWifiButton extends StatelessWidget {
   final String ssid;
 

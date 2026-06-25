@@ -25,6 +25,15 @@ import 'package:onest_router_solution/data/models/ac_host_entry.dart';
 import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
 import 'package:onest_router_solution/data/models/static_route_entry.dart';
 import 'package:onest_router_solution/data/models/system_route_entry.dart';
+import 'package:onest_router_solution/data/models/bandwidth_settings.dart';
+import 'package:onest_router_solution/data/models/bandwidth_rule_entry.dart';
+import 'package:onest_router_solution/data/models/arp_entry.dart';
+import 'package:onest_router_solution/data/models/binding_entry.dart';
+import 'package:onest_router_solution/data/models/ddns_config.dart';
+import 'package:onest_router_solution/data/models/time_model.dart';
+import 'package:onest_router_solution/data/models/software_upgrade_model.dart';
+import 'package:onest_router_solution/data/models/backup_restore_model.dart';
+import 'package:onest_router_solution/data/models/password_model.dart';
 
 /// Abstract contract that every router-specific driver must implement.
 ///
@@ -466,4 +475,150 @@ abstract class RouterDriver {
   // ---------------------------------------------------------------------------
 
   Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session);
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Settings
+  // ---------------------------------------------------------------------------
+
+  Future<BandwidthSettings> getBandwidthSettings(String baseUrl, SessionModel session);
+
+  Future<void> saveBandwidthSettings(
+    String baseUrl,
+    SessionModel session,
+    BandwidthSettings settings,
+  );
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Rules
+  // ---------------------------------------------------------------------------
+
+  Future<List<BandwidthRuleEntry>> getBandwidthRules(String baseUrl, SessionModel session);
+
+  Future<void> saveBandwidthRule(
+    String baseUrl,
+    SessionModel session,
+    BandwidthRuleEntry entry, {
+    int? index,
+  });
+
+  Future<void> deleteBandwidthRule(String baseUrl, SessionModel session, int index);
+
+  Future<void> deleteAllBandwidthRules(String baseUrl, SessionModel session);
+
+  Future<void> enableBandwidthRule(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  });
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — ARP List
+  // ---------------------------------------------------------------------------
+
+  Future<List<ArpEntry>> getArpList(String baseUrl, SessionModel session);
+
+  Future<void> bindArpEntry(String baseUrl, SessionModel session, String ip, String mac);
+
+  Future<void> unbindArpEntry(String baseUrl, SessionModel session, String ip, String mac);
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — Binding Settings
+  // ---------------------------------------------------------------------------
+
+  Future<List<BindingEntry>> getBindingEntries(String baseUrl, SessionModel session);
+
+  Future<void> saveBindingEntry(
+    String baseUrl,
+    SessionModel session,
+    BindingEntry entry, {
+    int? index,
+  });
+
+  Future<void> deleteBindingEntry(String baseUrl, SessionModel session, int id);
+
+  Future<void> deleteAllBindingEntries(String baseUrl, SessionModel session);
+
+  Future<void> enableAllBindingEntries(String baseUrl, SessionModel session);
+
+  Future<void> disableAllBindingEntries(String baseUrl, SessionModel session);
+
+  Future<void> enableBindingEntry(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  });
+
+  // ---------------------------------------------------------------------------
+  // Dynamic DNS
+  // ---------------------------------------------------------------------------
+
+  Future<DdnsConfig> getDdnsConfig(String baseUrl, SessionModel session);
+
+  Future<void> saveDdnsConfig(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  );
+
+  Future<void> loginDdns(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  );
+
+  // ---------------------------------------------------------------------------
+  // System Tools
+  // ---------------------------------------------------------------------------
+
+  Future<TimeModel> getSystemTime(String baseUrl, SessionModel session);
+
+  Future<void> setSystemTime(
+    String baseUrl,
+    SessionModel session,
+    TimeModel config,
+  );
+
+  Future<String> getDiagnostics(String baseUrl, SessionModel session);
+
+  Future<String> ping(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  );
+
+  Future<String> traceroute(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  );
+
+  Future<void> factoryReset(String baseUrl, SessionModel session);
+
+  Future<String> getFirmwareUpgradeInfo(String baseUrl, SessionModel session);
+
+  Future<void> upgradeFirmware(
+    String baseUrl,
+    SessionModel session,
+    SoftwareUpgradeModel config,
+  );
+
+  Future<void> backupConfig(String baseUrl, SessionModel session);
+
+  Future<void> restoreConfig(
+    String baseUrl,
+    SessionModel session,
+    BackupRestoreModel config,
+  );
+
+  Future<void> changeLoginPassword(
+    String baseUrl,
+    SessionModel session,
+    PasswordModel config,
+  );
+
+  Future<String> getSystemLogs(String baseUrl, SessionModel session);
+
+  Future<String> getSystemStatistics(String baseUrl, SessionModel session);
 }

@@ -26,6 +26,15 @@ import 'package:onest_router_solution/data/models/ac_host_entry.dart';
 import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
 import 'package:onest_router_solution/data/models/static_route_entry.dart';
 import 'package:onest_router_solution/data/models/system_route_entry.dart';
+import 'package:onest_router_solution/data/models/bandwidth_settings.dart';
+import 'package:onest_router_solution/data/models/bandwidth_rule_entry.dart';
+import 'package:onest_router_solution/data/models/arp_entry.dart';
+import 'package:onest_router_solution/data/models/binding_entry.dart';
+import 'package:onest_router_solution/data/models/ddns_config.dart';
+import 'package:onest_router_solution/data/models/time_model.dart';
+import 'package:onest_router_solution/data/models/software_upgrade_model.dart';
+import 'package:onest_router_solution/data/models/backup_restore_model.dart';
+import 'package:onest_router_solution/data/models/password_model.dart';
 
 /// Repository that delegates all dashboard data operations to the provided
 /// [RouterDriver].
@@ -1304,6 +1313,515 @@ class DashboardRepository {
     } on DriverException catch (e) {
       throw NetworkException(
         message: 'Failed to get system routes: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Settings
+  // ---------------------------------------------------------------------------
+
+  Future<BandwidthSettings> getBandwidthSettings(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getBandwidthSettings(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get bandwidth settings: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> saveBandwidthSettings(
+    String baseUrl,
+    SessionModel session,
+    BandwidthSettings settings,
+  ) async {
+    try {
+      await driver.saveBandwidthSettings(baseUrl, session, settings);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save bandwidth settings: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Rules
+  // ---------------------------------------------------------------------------
+
+  Future<List<BandwidthRuleEntry>> getBandwidthRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getBandwidthRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get bandwidth rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> saveBandwidthRule(
+    String baseUrl,
+    SessionModel session,
+    BandwidthRuleEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveBandwidthRule(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save bandwidth rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteBandwidthRule(
+    String baseUrl,
+    SessionModel session,
+    int index,
+  ) async {
+    try {
+      await driver.deleteBandwidthRule(baseUrl, session, index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete bandwidth rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteAllBandwidthRules(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllBandwidthRules(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all bandwidth rules: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> enableBandwidthRule(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  }) async {
+    try {
+      await driver.enableBandwidthRule(baseUrl, session, id: id, enabled: enabled);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to enable/disable bandwidth rule: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — ARP List
+  // ---------------------------------------------------------------------------
+
+  Future<List<ArpEntry>> getArpList(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getArpList(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get ARP list: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> bindArpEntry(
+    String baseUrl,
+    SessionModel session,
+    String ip,
+    String mac,
+  ) async {
+    try {
+      await driver.bindArpEntry(baseUrl, session, ip, mac);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to bind ARP entry: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> unbindArpEntry(
+    String baseUrl,
+    SessionModel session,
+    String ip,
+    String mac,
+  ) async {
+    try {
+      await driver.unbindArpEntry(baseUrl, session, ip, mac);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to unbind ARP entry: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — Binding Settings
+  // ---------------------------------------------------------------------------
+
+  Future<List<BindingEntry>> getBindingEntries(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getBindingEntries(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get binding entries: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> saveBindingEntry(
+    String baseUrl,
+    SessionModel session,
+    BindingEntry entry, {
+    int? index,
+  }) async {
+    try {
+      await driver.saveBindingEntry(baseUrl, session, entry, index: index);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save binding entry: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteBindingEntry(
+    String baseUrl,
+    SessionModel session,
+    int id,
+  ) async {
+    try {
+      await driver.deleteBindingEntry(baseUrl, session, id);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete binding entry: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> deleteAllBindingEntries(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.deleteAllBindingEntries(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to delete all binding entries: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> enableAllBindingEntries(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.enableAllBindingEntries(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to enable all binding entries: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> disableAllBindingEntries(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.disableAllBindingEntries(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to disable all binding entries: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> enableBindingEntry(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  }) async {
+    try {
+      await driver.enableBindingEntry(baseUrl, session, id: id, enabled: enabled);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to enable/disable binding entry: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic DNS
+  // ---------------------------------------------------------------------------
+
+  Future<DdnsConfig> getDdnsConfig(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getDdnsConfig(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get DDNS config: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> saveDdnsConfig(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  ) async {
+    try {
+      await driver.saveDdnsConfig(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to save DDNS config: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> loginDdns(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  ) async {
+    try {
+      await driver.loginDdns(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to login DDNS: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // System Tools
+  // ---------------------------------------------------------------------------
+
+  Future<TimeModel> getSystemTime(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getSystemTime(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get system time: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> setSystemTime(
+    String baseUrl,
+    SessionModel session,
+    TimeModel config,
+  ) async {
+    try {
+      await driver.setSystemTime(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to set system time: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> getDiagnostics(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getDiagnostics(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get diagnostics: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> ping(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  ) async {
+    try {
+      return await driver.ping(baseUrl, session, address);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Ping failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> traceroute(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  ) async {
+    try {
+      return await driver.traceroute(baseUrl, session, address);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Traceroute failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> factoryReset(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.factoryReset(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Factory reset failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> getFirmwareUpgradeInfo(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getFirmwareUpgradeInfo(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get firmware upgrade info: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> upgradeFirmware(
+    String baseUrl,
+    SessionModel session,
+    SoftwareUpgradeModel config,
+  ) async {
+    try {
+      await driver.upgradeFirmware(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Firmware upgrade failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> backupConfig(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      await driver.backupConfig(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Config backup failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> restoreConfig(
+    String baseUrl,
+    SessionModel session,
+    BackupRestoreModel config,
+  ) async {
+    try {
+      await driver.restoreConfig(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Config restore failed: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<void> changeLoginPassword(
+    String baseUrl,
+    SessionModel session,
+    PasswordModel config,
+  ) async {
+    try {
+      await driver.changeLoginPassword(baseUrl, session, config);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to change password: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> getSystemLogs(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getSystemLogs(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get system logs: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
+
+  Future<String> getSystemStatistics(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    try {
+      return await driver.getSystemStatistics(baseUrl, session);
+    } on DriverException catch (e) {
+      throw NetworkException(
+        message: 'Failed to get system statistics: ${e.message}',
         code: e.code,
       );
     }

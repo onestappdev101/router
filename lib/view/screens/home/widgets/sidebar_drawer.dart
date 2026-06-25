@@ -22,6 +22,10 @@ import '../../forwarding/upnp_screen.dart';
 import '../../parental_control/parental_control_screen.dart';
 import '../../access_control/access_control_screen.dart';
 import '../../advanced_routing/advanced_routing_screen.dart';
+import '../../bandwidth_control/bandwidth_control_screen.dart';
+import '../../ip_mac_binding/ip_mac_binding_screen.dart';
+import '../../ddns/ddns_screen.dart';
+import '../../settings/settings_screen.dart';
 
 class SidebarDrawer extends StatelessWidget {
   const SidebarDrawer({super.key});
@@ -509,6 +513,110 @@ class SidebarDrawer extends StatelessWidget {
                     ),
                   ),
 
+                  // Expandable Bandwidth Control Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(
+                        Icons.speed_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'Bandwidth Control',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.tune_rounded,
+                          title: 'Control Settings',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const BandwidthControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.list_alt_rounded,
+                          title: 'Rules List',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const BandwidthControlScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Expandable IP & MAC Binding Section
+                  Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(
+                        Icons.lan_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        'IP & MAC Binding',
+                        style: AppTextStyle.label.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      iconColor: AppColors.textSecondary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      childrenPadding: const EdgeInsets.only(left: 16),
+                      children: [
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.list_alt_rounded,
+                          title: 'ARP List',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const IpMacBindingScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        _buildDrawerSubItem(
+                          context: context,
+                          icon: Icons.settings_rounded,
+                          title: 'Binding Settings',
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<dynamic>(
+                                builder: (_) => const IpMacBindingScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                     child: Divider(color: AppColors.divider),
@@ -605,6 +713,38 @@ class SidebarDrawer extends StatelessWidget {
                         context,
                         MaterialPageRoute<dynamic>(
                           builder: (_) => const ParentalControlScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.dns_rounded,
+                    title: 'Dynamic DNS',
+                    isSelected: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<dynamic>(
+                          builder: (_) => const DdnsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
+                  _buildDrawerItem(
+                    context: context,
+                    icon: Icons.build_rounded,
+                    title: 'System Tools',
+                    isSelected: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<dynamic>(
+                          builder: (_) => const SettingsScreen(),
                         ),
                       );
                     },

@@ -31,6 +31,9 @@ class LanCard extends StatelessWidget {
         child: AppLoadingWidget(message: 'Loading LAN details...'),
       );
     }
+    if (ctrl.wanState == AppState.error) {
+      return _errorWidget(ctrl);
+    }
     final wan = ctrl.wanInfo;
     if (wan == null) {
       return const Padding(
@@ -61,6 +64,25 @@ class LanCard extends StatelessWidget {
           isMonoValue: true,
         ),
       ],
+    );
+  }
+
+  Widget _errorWidget(DashboardController ctrl) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          const Icon(Icons.error_outline, color: Colors.orange, size: 28),
+          const SizedBox(height: 8),
+          const Text('Failed to load LAN data.'),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: ctrl.refreshAll,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: const Text('Retry'),
+          ),
+        ],
+      ),
     );
   }
 }

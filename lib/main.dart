@@ -26,6 +26,10 @@ import 'package:onest_router_solution/provider/controllers/upnp_controller.dart'
 import 'package:onest_router_solution/provider/controllers/parental_control_controller.dart';
 import 'package:onest_router_solution/provider/controllers/access_control_controller.dart';
 import 'package:onest_router_solution/provider/controllers/advanced_routing_controller.dart';
+import 'package:onest_router_solution/provider/controllers/bandwidth_controller.dart';
+import 'package:onest_router_solution/provider/controllers/ip_mac_binding_controller.dart';
+import 'package:onest_router_solution/provider/controllers/ddns_controller.dart';
+import 'package:onest_router_solution/provider/controllers/settings_controller.dart';
 import 'provider/controllers/theme_controller.dart';
 import 'view/screens/welcome/welcome_screen.dart';
 import 'view/screens/onboarding/onboarding_screen.dart';
@@ -105,6 +109,18 @@ void main() {
         ),
         ChangeNotifierProvider<AdvancedRoutingController>(
           create: (_) => AdvancedRoutingController(),
+        ),
+        ChangeNotifierProvider<BandwidthController>(
+          create: (_) => BandwidthController(),
+        ),
+        ChangeNotifierProvider<IpMacBindingController>(
+          create: (_) => IpMacBindingController(),
+        ),
+        ChangeNotifierProvider<DdnsController>(
+          create: (_) => DdnsController(),
+        ),
+        ChangeNotifierProvider<SettingsController>(
+          create: (_) => SettingsController(),
         ),
         ChangeNotifierProvider<ThemeController>(
           create: (_) => ThemeController(),

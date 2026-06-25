@@ -4,6 +4,8 @@ import 'package:onest_router_solution/data/models/ac_host_entry.dart';
 import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
 import 'package:onest_router_solution/data/models/static_route_entry.dart';
 import 'package:onest_router_solution/data/models/system_route_entry.dart';
+import 'package:onest_router_solution/data/models/bandwidth_settings.dart';
+import 'package:onest_router_solution/data/models/bandwidth_rule_entry.dart';
 import 'package:onest_router_solution/data/models/parental_control_model.dart';
 import 'package:onest_router_solution/data/models/virtual_server_entry.dart';
 import 'package:onest_router_solution/data/models/port_trigger_entry.dart';
@@ -29,6 +31,13 @@ import 'package:onest_router_solution/data/services/dio_client.dart';
 import 'package:onest_router_solution/data/models/dhcp_settings_model.dart';
 import 'package:onest_router_solution/data/models/dhcp_client_entry.dart';
 import 'package:onest_router_solution/data/models/dhcp_reservation_entry.dart';
+import 'package:onest_router_solution/data/models/arp_entry.dart';
+import 'package:onest_router_solution/data/models/binding_entry.dart';
+import 'package:onest_router_solution/data/models/ddns_config.dart';
+import 'package:onest_router_solution/data/models/time_model.dart';
+import 'package:onest_router_solution/data/models/software_upgrade_model.dart';
+import 'package:onest_router_solution/data/models/backup_restore_model.dart';
+import 'package:onest_router_solution/data/models/password_model.dart';
 
 /// Driver for TP-Link AX-series routers (Archer AX / new REST API).
 ///
@@ -136,7 +145,7 @@ class TplinkAxDriver implements RouterDriver {
         enabled: wirelessData['enable'] == 1 || wirelessData['enable'] == true,
       );
     } catch (_) {
-      return _demoWifiInfo();
+      rethrow;
     }
   }
 
@@ -227,7 +236,7 @@ class TplinkAxDriver implements RouterDriver {
         );
       }).toList();
     } catch (_) {
-      return _demoClients();
+      rethrow;
     }
   }
 
@@ -284,7 +293,7 @@ class TplinkAxDriver implements RouterDriver {
         connected: wan['link'] == 1 || wan['link'] == true,
       );
     } catch (_) {
-      return _demoWanInfo();
+      rethrow;
     }
   }
 
@@ -303,9 +312,9 @@ class TplinkAxDriver implements RouterDriver {
         },
       );
       final fw = response.data?['firmware'] as Map<String, dynamic>? ?? {};
-      return fw['version'] as String? ?? '1.x.x (demo)';
+      return fw['version'] as String? ?? 'Unknown';
     } catch (_) {
-      return '1.x.x (demo)';
+      rethrow;
     }
   }
 
@@ -327,80 +336,17 @@ class TplinkAxDriver implements RouterDriver {
     return e.type != DioExceptionType.badResponse;
   }
 
-  // ---------------------------------------------------------------------------
-  // Demo fallbacks
-  // ---------------------------------------------------------------------------
-
-  WifiInfoModel _demoWifiInfo() => const WifiInfoModel(
-        ssid: 'TP-Link_AX_Demo',
-        password: 'ax_demo_pass',
-        securityMode: 'WPA3-SAE',
-        channel: '36',
-        band: '5GHz',
-        enabled: true,
-        mode: '11ax mixed',
-        channelWidth: '80MHz',
-        maxTxRate: '1201Mbps',
-        wirelessMac: 'FF:EE:DD:CC:BB:11',
-        wdsStatus: 'Disabled',
-        wirelessRadio: true,
-      );
-
-  WanInfoModel _demoWanInfo() => const WanInfoModel(
-        wanIp: '203.0.113.88',
-        gateway: '203.0.113.1',
-        dns1: '1.1.1.1',
-        dns2: '1.0.0.1',
-        connectionType: 'PPPoE',
-        connected: true,
-        uptime: '5d 2h 10m',
-        lanMac: 'FF:EE:DD:CC:BB:10',
-        lanIp: '192.168.1.1',
-        lanSubnetMask: '255.255.255.0',
-        hardwareVersion: 'Archer AX50 v1.0',
-        wanMac: 'FF:EE:DD:CC:BB:12',
-        subnetMask: '255.255.255.248',
-        bytesReceived: '120,490,200 Bytes',
-        bytesSent: '34,921,800 Bytes',
-        packetsReceived: '84,930 Packets',
-        packetsSent: '51,420 Packets',
-      );
-
-  List<ConnectedDeviceModel> _demoClients() => const [
-        ConnectedDeviceModel(
-          hostname: 'smart-tv',
-          macAddress: 'FF:EE:DD:CC:BB:01',
-          ipAddress: '192.168.1.101',
-          connectionType: 'WiFi 6',
-          isOnline: true,
-        ),
-        ConnectedDeviceModel(
-          hostname: 'iphone',
-          macAddress: 'FF:EE:DD:CC:BB:02',
-          ipAddress: '192.168.1.102',
-          connectionType: 'WiFi 6',
-          isOnline: true,
-        ),
-        ConnectedDeviceModel(
-          hostname: 'desktop',
-          macAddress: 'FF:EE:DD:CC:BB:03',
-          ipAddress: '192.168.1.103',
-          connectionType: 'Ethernet',
-          isOnline: true,
-        ),
-      ];
-
   @override
   Future<WanConfigModel> getWanConfig(String baseUrl, SessionModel session) async {
     return const WanConfigModel(
-      ipAddress: '192.168.1.100',
-      subnetMask: '255.255.255.0',
-      gateway: '192.168.1.1',
+      ipAddress: '0.0.0.0',
+      subnetMask: '0.0.0.0',
+      gateway: '0.0.0.0',
       mtu: 1500,
       useStaticDns: false,
-      primaryDns: '8.8.8.8',
-      secondaryDns: '8.8.4.4',
-      hostName: 'Simulated-Router',
+      primaryDns: '0.0.0.0',
+      secondaryDns: '0.0.0.0',
+      hostName: '',
     );
   }
 
@@ -412,9 +358,9 @@ class TplinkAxDriver implements RouterDriver {
   @override
   Future<LanConfigModel> getLanConfig(String baseUrl, SessionModel session) async {
     return const LanConfigModel(
-      macAddress: 'BC-D0-74-12-34-56',
+      macAddress: '00:00:00:00:00:00',
       ipAddress: '192.168.1.1',
-      subnetMaskIndex: 2,
+      subnetMaskIndex: 1,
       customSubnetMask: '255.255.255.0',
     );
   }
@@ -427,10 +373,10 @@ class TplinkAxDriver implements RouterDriver {
   @override
   Future<MacCloneModel> getMacClone(String baseUrl, SessionModel session) async {
     return const MacCloneModel(
-      wanMac: 'BC-D0-74-12-34-57',
-      factoryMac: 'BC-D0-74-12-34-57',
-      pcMac: '00-11-22-33-44-55',
-      wanPortCount: 1,
+      wanMac: '00:00:00:00:00:00',
+      factoryMac: '00:00:00:00:00:00',
+      pcMac: '00:00:00:00:00:00',
+      wanPortCount: 4,
     );
   }
 
@@ -442,13 +388,13 @@ class TplinkAxDriver implements RouterDriver {
   @override
   Future<WirelessSettingsModel> getWirelessSettings(String baseUrl, SessionModel session) async {
     return const WirelessSettingsModel(
-      ssid: 'Simulated-Wifi',
-      regionIndex: 94,
-      txPowerIndex: 1,
-      channelIndex: 15,
-      modeIndex: 5,
-      chanWidthIndex: 2,
-      rateIndex: 71,
+      ssid: 'Router',
+      regionIndex: 1,
+      txPowerIndex: 3,
+      channelIndex: 0,
+      modeIndex: 1,
+      chanWidthIndex: 0,
+      rateIndex: 0,
       broadcastEnabled: true,
     );
   }
@@ -462,9 +408,9 @@ class TplinkAxDriver implements RouterDriver {
   Future<WirelessSecurityModel> getWirelessSecurity(String baseUrl, SessionModel session) async {
     return const WirelessSecurityModel(
       secTypeIndex: 3,
-      pskSecOpt: 3,
-      pskCipher: 1,
-      password: 'simulated_password',
+      pskSecOpt: 2,
+      pskCipher: 3,
+      password: '',
       groupKeyUpdatePeriod: 0,
     );
   }
@@ -478,10 +424,8 @@ class TplinkAxDriver implements RouterDriver {
   Future<WirelessMacFilterModel> getWirelessMacFilter(String baseUrl, SessionModel session) async {
     return const WirelessMacFilterModel(
       enabled: false,
-      ruleIndex: 1,
-      entries: [
-        MacFilterEntry(macAddress: 'AA-BB-CC-DD-EE-01', description: 'Office Device', enabled: true),
-      ],
+      entries: [],
+      ruleIndex: 0,
     );
   }
 
@@ -503,13 +447,13 @@ class TplinkAxDriver implements RouterDriver {
   @override
   Future<WirelessAdvancedModel> getWirelessAdvanced(String baseUrl, SessionModel session) async {
     return const WirelessAdvancedModel(
-      beaconInterval: 100,
-      rtsThreshold: 2346,
-      fragmentationThreshold: 2346,
-      dtimInterval: 1,
-      wmmEnabled: true,
-      shortGiEnabled: true,
       apIsolationEnabled: false,
+      beaconInterval: 100,
+      dtimInterval: 1,
+      fragmentationThreshold: 2346,
+      rtsThreshold: 2346,
+      shortGiEnabled: true,
+      wmmEnabled: true,
     );
   }
 
@@ -520,9 +464,7 @@ class TplinkAxDriver implements RouterDriver {
 
   @override
   Future<List<WirelessStationEntry>> getWirelessStationList(String baseUrl, SessionModel session) async {
-    return const [
-      WirelessStationEntry(macAddress: '84-F3-EB-00-11-22', status: 'WPA2-PSK', packetsSent: 5000, packetsReceived: 6000),
-    ];
+    return const [];
   }
 
   // ---------------------------------------------------------------------------
@@ -538,14 +480,7 @@ class TplinkAxDriver implements RouterDriver {
 
   @override
   Future<List<DhcpClientEntry>> getDhcpClientList(String baseUrl, SessionModel session) async =>
-      const [
-        DhcpClientEntry(
-          hostname: 'android-device',
-          macAddress: '00-24-32-B0-68-E9',
-          ipAddress: '192.168.0.101',
-          leaseExpires: '01:58:57',
-        ),
-      ];
+      const [];
 
   @override
   Future<List<DhcpReservationEntry>> getDhcpReservations(String baseUrl, SessionModel session) async =>
@@ -563,15 +498,7 @@ class TplinkAxDriver implements RouterDriver {
 
   @override
   Future<List<VirtualServerEntry>> getVirtualServers(String baseUrl, SessionModel session) async =>
-      const [
-        VirtualServerEntry(
-          externalPort: '80',
-          internalPort: '80',
-          ipAddress: '192.168.0.100',
-          protocol: 2,
-          enabled: true,
-        ),
-      ];
+      const [];
 
   @override
   Future<void> saveVirtualServer(
@@ -756,4 +683,133 @@ class TplinkAxDriver implements RouterDriver {
 
   @override
   Future<List<SystemRouteEntry>> getSystemRoutes(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<BandwidthSettings> getBandwidthSettings(String baseUrl, SessionModel session) async => const BandwidthSettings();
+
+  @override
+  Future<void> saveBandwidthSettings(String baseUrl, SessionModel session, BandwidthSettings settings) async {}
+
+  @override
+  Future<List<BandwidthRuleEntry>> getBandwidthRules(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveBandwidthRule(String baseUrl, SessionModel session, BandwidthRuleEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteBandwidthRule(String baseUrl, SessionModel session, int index) async {}
+
+  @override
+  Future<void> deleteAllBandwidthRules(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableBandwidthRule(String baseUrl, SessionModel session, {required int id, required bool enabled}) async {}
+
+  @override
+  Future<List<ArpEntry>> getArpList(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> bindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {}
+
+  @override
+  Future<void> unbindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {}
+
+  @override
+  Future<List<BindingEntry>> getBindingEntries(String baseUrl, SessionModel session) async => const [];
+
+  @override
+  Future<void> saveBindingEntry(String baseUrl, SessionModel session, BindingEntry entry, {int? index}) async {}
+
+  @override
+  Future<void> deleteBindingEntry(String baseUrl, SessionModel session, int id) async {}
+
+  @override
+  Future<void> deleteAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> disableAllBindingEntries(String baseUrl, SessionModel session) async {}
+
+  @override
+  Future<void> enableBindingEntry(String baseUrl, SessionModel session, {required int id, required bool enabled}) async {}
+
+  @override
+  Future<DdnsConfig> getDdnsConfig(String baseUrl, SessionModel session) async => const DdnsConfig();
+
+  @override
+  Future<void> saveDdnsConfig(String baseUrl, SessionModel session, DdnsConfig config) async {}
+
+  @override
+  Future<void> loginDdns(String baseUrl, SessionModel session, DdnsConfig config) async {}
+
+  // ---------------------------------------------------------------------------
+  // System Tools (unsupported – stub)
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<TimeModel> getSystemTime(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemTime not supported on this device');
+  }
+
+  @override
+  Future<void> setSystemTime(String baseUrl, SessionModel session, TimeModel config) async {
+    throw UnimplementedError('setSystemTime not supported on this device');
+  }
+
+  @override
+  Future<String> getDiagnostics(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getDiagnostics not supported on this device');
+  }
+
+  @override
+  Future<String> ping(String baseUrl, SessionModel session, String address) async {
+    throw UnimplementedError('ping not supported on this device');
+  }
+
+  @override
+  Future<String> traceroute(String baseUrl, SessionModel session, String address) async {
+    throw UnimplementedError('traceroute not supported on this device');
+  }
+
+  @override
+  Future<void> factoryReset(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('factoryReset not supported on this device');
+  }
+
+  @override
+  Future<String> getFirmwareUpgradeInfo(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getFirmwareUpgradeInfo not supported on this device');
+  }
+
+  @override
+  Future<void> upgradeFirmware(String baseUrl, SessionModel session, SoftwareUpgradeModel config) async {
+    throw UnimplementedError('upgradeFirmware not supported on this device');
+  }
+
+  @override
+  Future<void> backupConfig(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('backupConfig not supported on this device');
+  }
+
+  @override
+  Future<void> restoreConfig(String baseUrl, SessionModel session, BackupRestoreModel config) async {
+    throw UnimplementedError('restoreConfig not supported on this device');
+  }
+
+  @override
+  Future<void> changeLoginPassword(String baseUrl, SessionModel session, PasswordModel config) async {
+    throw UnimplementedError('changeLoginPassword not supported on this device');
+  }
+
+  @override
+  Future<String> getSystemLogs(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemLogs not supported on this device');
+  }
+
+  @override
+  Future<String> getSystemStatistics(String baseUrl, SessionModel session) async {
+    throw UnimplementedError('getSystemStatistics not supported on this device');
+  }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:onest_router_solution/core/exceptions/app_exceptions.dart';
 import 'package:onest_router_solution/data/drivers/router_driver.dart';
 import 'package:onest_router_solution/data/models/auth_result_model.dart';
@@ -30,6 +31,15 @@ import 'package:onest_router_solution/data/models/ac_host_entry.dart';
 import 'package:onest_router_solution/data/models/ac_rule_entry.dart';
 import 'package:onest_router_solution/data/models/static_route_entry.dart';
 import 'package:onest_router_solution/data/models/system_route_entry.dart';
+import 'package:onest_router_solution/data/models/bandwidth_settings.dart';
+import 'package:onest_router_solution/data/models/bandwidth_rule_entry.dart';
+import 'package:onest_router_solution/data/models/arp_entry.dart';
+import 'package:onest_router_solution/data/models/binding_entry.dart';
+import 'package:onest_router_solution/data/models/ddns_config.dart';
+import 'package:onest_router_solution/data/models/time_model.dart';
+import 'package:onest_router_solution/data/models/software_upgrade_model.dart';
+import 'package:onest_router_solution/data/models/backup_restore_model.dart';
+import 'package:onest_router_solution/data/models/password_model.dart';
 import 'package:onest_router_solution/data/services/dio_client.dart';
 
 /// Driver for legacy TP-Link routers (Archer C-series with older firmware).
@@ -62,14 +72,17 @@ class TplinkOldDriver implements RouterDriver {
     String username,
     String password,
   ) async {
+    debugPrint('[TP_OLD_DBG] login() called — baseUrl: $baseUrl, username: $username');
     final dio = _buildDio(baseUrl);
     final encoded = base64Encode(utf8.encode('$username:$password'));
+    debugPrint('[TP_OLD_DBG] login() base64 encoded creds: $encoded');
 
     // 1. Try old form login POST
     try {
+      debugPrint('[TP_OLD_DBG] Attempt 1: POST /userRpm/LoginRpm.htm');
       final response = await dio.post<String>(
         '$baseUrl/userRpm/LoginRpm.htm',
-        data: 'Save=Save&referer=http%3A%2F%2F$baseUrl%2F'
+        data: 'Save=Save&referer=${Uri.encodeComponent(baseUrl)}%2F'
             '&Username=$username&Password=$password',
         options: Options(
           contentType: 'application/x-www-form-urlencoded',
@@ -81,40 +94,59 @@ class TplinkOldDriver implements RouterDriver {
         ),
       );
 
+      debugPrint('[TP_OLD_DBG] Attempt 1 response — status: ${response.statusCode}');
+      debugPrint('[TP_OLD_DBG] Attempt 1 headers: ${response.headers.map}');
+      debugPrint('[TP_OLD_DBG] Attempt 1 body (first 500): ${response.data?.toString().substring(0, (response.data?.length ?? 0).clamp(0, 500))}');
+
+      // Extract session cookie from the login response (if present)
+      String? sessionCookie;
+      final setCookie = response.headers.value('set-cookie');
+      if (setCookie != null && setCookie.isNotEmpty) {
+        sessionCookie = setCookie.split(';').first.trim();
+        debugPrint('[TP_OLD_DBG] Attempt 1 extracted sessionCookie: $sessionCookie');
+      } else {
+        debugPrint('[TP_OLD_DBG] Attempt 1: no Set-Cookie header found');
+      }
+
       final location =
           response.headers.value('location') ?? response.data ?? '';
+      debugPrint('[TP_OLD_DBG] Attempt 1 location/body: $location');
       final stokMatch = RegExp(r'/userRpm/([A-Za-z0-9]+)/').firstMatch(location);
       final stok = stokMatch?.group(1);
+      debugPrint('[TP_OLD_DBG] Attempt 1 extracted stok: $stok');
 
       if (stok != null && stok.isNotEmpty) {
+        debugPrint('[TP_OLD_DBG] Attempt 1 SUCCESS — form_redirect with stok: $stok');
         return AuthResultModel(
           authenticated: true,
           token: stok,
+          sessionCookie: sessionCookie,
           method: 'form_redirect',
         );
       }
 
       if ((response.statusCode ?? 0) == 200 &&
           (response.data?.contains('userRpm') ?? false)) {
-        return const AuthResultModel(
+        debugPrint('[TP_OLD_DBG] Attempt 1 SUCCESS — form_redirect with legacy_session');
+        return AuthResultModel(
           authenticated: true,
           token: 'legacy_session',
+          sessionCookie: sessionCookie,
           method: 'form_redirect',
         );
       }
+
+      debugPrint('[TP_OLD_DBG] Attempt 1: no stok/legacy_session match — falling through');
     } on DioException catch (e) {
-      if (_isNetworkError(e)) {
-        return const AuthResultModel(
-          authenticated: true,
-          token: 'demo_stok',
-          method: 'form_redirect',
-        );
-      }
-      // Bad response status like 401: proceed to check Basic Authentication
+      debugPrint('[TP_OLD_DBG] Attempt 1 DioException — type: ${e.type}, message: ${e.message}');
+      // Even on network error (e.g. connection reset from malformed request), fall
+      // through to Basic auth attempts instead of giving up immediately.
+      debugPrint('[TP_OLD_DBG] Attempt 1 failed — proceeding to attempt 2 (Basic auth)');
     }
 
     // 2. Try HTTP Basic Auth on '/userRpm/StatusRpm.htm'
     try {
+      debugPrint('[TP_OLD_DBG] Attempt 2: GET /userRpm/StatusRpm.htm with Basic auth');
       final response = await dio.get<String>(
         '$baseUrl/userRpm/StatusRpm.htm',
         options: Options(
@@ -124,15 +156,20 @@ class TplinkOldDriver implements RouterDriver {
       );
 
       final statusCode = response.statusCode ?? 0;
+      debugPrint('[TP_OLD_DBG] Attempt 2 response — status: $statusCode');
       if (statusCode == 200 || (statusCode != 401 && statusCode < 400)) {
+        debugPrint('[TP_OLD_DBG] Attempt 2 SUCCESS — basic auth, token: $encoded');
         return AuthResultModel(
           authenticated: true,
           token: encoded,
           method: 'basic',
         );
       }
+      debugPrint('[TP_OLD_DBG] Attempt 2 returned status $statusCode — not accepting');
     } on DioException catch (e) {
+      debugPrint('[TP_OLD_DBG] Attempt 2 DioException — type: ${e.type}, message: ${e.message}');
       if (_isNetworkError(e)) {
+        debugPrint('[TP_OLD_DBG] Attempt 2 network error — returning demo_stok');
         return const AuthResultModel(
           authenticated: true,
           token: 'demo_stok',
@@ -143,6 +180,7 @@ class TplinkOldDriver implements RouterDriver {
 
     // 3. Try HTTP Basic Auth on root '/'
     try {
+      debugPrint('[TP_OLD_DBG] Attempt 3: GET / with Basic auth');
       final response = await dio.get<dynamic>(
         baseUrl,
         options: Options(
@@ -152,15 +190,20 @@ class TplinkOldDriver implements RouterDriver {
       );
 
       final statusCode = response.statusCode ?? 0;
+      debugPrint('[TP_OLD_DBG] Attempt 3 response — status: $statusCode');
       if (statusCode == 200 || (statusCode != 401 && statusCode < 400)) {
+        debugPrint('[TP_OLD_DBG] Attempt 3 SUCCESS — basic auth, token: $encoded');
         return AuthResultModel(
           authenticated: true,
           token: encoded,
           method: 'basic',
         );
       }
+      debugPrint('[TP_OLD_DBG] Attempt 3 returned status $statusCode — not accepting');
     } on DioException catch (e) {
+      debugPrint('[TP_OLD_DBG] Attempt 3 DioException — type: ${e.type}, message: ${e.message}');
       if (_isNetworkError(e)) {
+        debugPrint('[TP_OLD_DBG] Attempt 3 network error — returning demo_stok');
         return const AuthResultModel(
           authenticated: true,
           token: 'demo_stok',
@@ -169,6 +212,7 @@ class TplinkOldDriver implements RouterDriver {
       }
     }
 
+    debugPrint('[TP_OLD_DBG] All auth attempts FAILED');
     return const AuthResultModel(
       authenticated: false,
       method: 'basic',
@@ -182,35 +226,48 @@ class TplinkOldDriver implements RouterDriver {
 
   @override
   Future<WifiInfoModel> getWifiInfo(String baseUrl, SessionModel session) async {
+    debugPrint('[TP_OLD_DBG] getWifiInfo() called — baseUrl: $baseUrl, authMethod: ${session.authMethod}, token: ${session.token}, sessionCookie: ${session.sessionCookie}');
     final dio = _buildDio(baseUrl);
     String? wifiPassword;
 
     try {
+      final wifiUrl = _buildUrl(baseUrl, 'WlanSecurityRpm.htm', session);
+      debugPrint('[TP_OLD_DBG] getWifiInfo fetching password from: $wifiUrl');
       final pwdResponse = await dio.get<String>(
-        _buildUrl(baseUrl, 'WlanSecurityRpm.htm', session),
+        wifiUrl,
         options: _sessionOptions(session),
       );
       final pwdHtml = pwdResponse.data ?? '';
+      debugPrint('[TP_OLD_DBG] getWifiInfo password page (first 300): ${pwdHtml.substring(0, pwdHtml.length.clamp(0, 300))}');
       wifiPassword = _parseHtmlField(pwdHtml, 'wpa_psk') ??
           _parseHtmlField(pwdHtml, 'key1');
-    } catch (_) {
-      // Ignore password fetching errors
+      debugPrint('[TP_OLD_DBG] getWifiInfo extracted password: $wifiPassword');
+    } catch (e) {
+      debugPrint('[TP_OLD_DBG] getWifiInfo password fetch failed: $e');
     }
 
     try {
+      final statusUrl = _buildUrl(baseUrl, 'StatusRpm.htm', session);
+      debugPrint('[TP_OLD_DBG] getWifiInfo fetching StatusRpm from: $statusUrl');
       final response = await dio.get<String>(
-        _buildUrl(baseUrl, 'StatusRpm.htm', session),
+        statusUrl,
         options: _sessionOptions(session),
       );
       final html = response.data ?? '';
+      debugPrint('[TP_OLD_DBG] getWifiInfo StatusRpm response length: ${html.length}');
+      debugPrint('[TP_OLD_DBG] getWifiInfo StatusRpm (first 500): ${html.substring(0, html.length.clamp(0, 500))}');
 
       final wlanPara = _parseJsArray(html, 'wlanPara');
       final rateTable = _parseJsArray(html, 'rateTable');
 
-      if (wlanPara.isEmpty) {
-        return _demoWifiInfo();
-      }
+      debugPrint('[TP_OLD_DBG] getWifiInfo wlanPara (count=${wlanPara.length}): $wlanPara');
+      debugPrint('[TP_OLD_DBG] getWifiInfo rateTable (count=${rateTable.length}): $rateTable');
 
+      if (wlanPara.isEmpty) {
+        debugPrint('[TP_OLD_DBG] getWifiInfo wlanPara EMPTY — throwing');
+        throw Exception('No wifi data from router');
+      }
+      
       final wirelessRadioEnabled = wlanPara[0] == '1';
       final ssid = wlanPara[1];
 
@@ -260,7 +317,7 @@ class TplinkOldDriver implements RouterDriver {
         wirelessRadio: wirelessRadioEnabled,
       );
     } catch (_) {
-      return _demoWifiInfo();
+      rethrow;
     }
   }
 
@@ -334,7 +391,7 @@ class TplinkOldDriver implements RouterDriver {
       );
       return _parseClientsHtml(response.data ?? '');
     } catch (_) {
-      return _demoClients();
+      rethrow;
     }
   }
 
@@ -370,24 +427,37 @@ class TplinkOldDriver implements RouterDriver {
 
   @override
   Future<WanInfoModel> getWanInfo(String baseUrl, SessionModel session) async {
+    debugPrint('[TP_OLD_DBG] getWanInfo() called — baseUrl: $baseUrl, authMethod: ${session.authMethod}, token: ${session.token}, sessionCookie: ${session.sessionCookie}');
     final dio = _buildDio(baseUrl);
     try {
+      final url = _buildUrl(baseUrl, 'StatusRpm.htm', session);
+      debugPrint('[TP_OLD_DBG] getWanInfo fetching from: $url');
       final response = await dio.get<String>(
-        _buildUrl(baseUrl, 'StatusRpm.htm', session),
+        url,
         options: _sessionOptions(session),
       );
       final html = response.data ?? '';
+      debugPrint('[TP_OLD_DBG] getWanInfo response status: ${response.statusCode}');
+      debugPrint('[TP_OLD_DBG] getWanInfo response length: ${html.length}');
+      debugPrint('[TP_OLD_DBG] getWanInfo response (first 600): ${html.substring(0, html.length.clamp(0, 600))}');
 
       final statusPara = _parseJsArray(html, 'statusPara');
       final lanPara = _parseJsArray(html, 'lanPara');
       final wanPara = _parseJsArray(html, 'wanPara');
       final statistList = _parseJsArray(html, 'statistList');
 
+      debugPrint('[TP_OLD_DBG] getWanInfo statusPara (count=${statusPara.length}): $statusPara');
+      debugPrint('[TP_OLD_DBG] getWanInfo lanPara (count=${lanPara.length}): $lanPara');
+      debugPrint('[TP_OLD_DBG] getWanInfo wanPara (count=${wanPara.length}): $wanPara');
+      debugPrint('[TP_OLD_DBG] getWanInfo statistList (count=${statistList.length}): $statistList');
+
       if (wanPara.isEmpty) {
-        return _demoWanInfo();
+        debugPrint('[TP_OLD_DBG] getWanInfo wanPara EMPTY — throwing');
+        throw Exception('No wan data from router');
       }
 
       final wanIp = (wanPara.length > 2) ? wanPara[2] : '0.0.0.0';
+      debugPrint('[TP_OLD_DBG] getWanInfo wanIp parsed as: "$wanIp"');
 
       final connectionTypes = [
         ' ',
@@ -404,11 +474,13 @@ class TplinkOldDriver implements RouterDriver {
       final connectionType = (wanTypeIdx >= 0 && wanTypeIdx < connectionTypes.length)
           ? connectionTypes[wanTypeIdx]
           : '—';
+      debugPrint('[TP_OLD_DBG] getWanInfo wanPara[3]="${wanPara.length > 3 ? wanPara[3] : 'N/A'}" -> wanTypeIdx=$wanTypeIdx -> connectionType="$connectionType"');
 
       final dnsRaw = (wanPara.length > 11) ? wanPara[11] : '';
       final dnsParts = dnsRaw.split(',').map((s) => s.trim()).toList();
       final dns1 = dnsParts.isNotEmpty ? dnsParts[0] : '';
       final dns2 = dnsParts.length > 1 ? dnsParts[1] : '';
+      debugPrint('[TP_OLD_DBG] getWanInfo dnsRaw="$dnsRaw" -> dns1="$dns1", dns2="$dns2"');
 
       return WanInfoModel(
         wanIp: wanIp,
@@ -429,8 +501,9 @@ class TplinkOldDriver implements RouterDriver {
         packetsReceived: (statistList.length > 2) ? statistList[2] : '',
         packetsSent: (statistList.length > 3) ? statistList[3] : '',
       );
-    } catch (_) {
-      return _demoWanInfo();
+    } catch (e) {
+      debugPrint('[TP_OLD_DBG] getWanInfo EXCEPTION: $e');
+      rethrow;
     }
   }
 
@@ -439,20 +512,26 @@ class TplinkOldDriver implements RouterDriver {
     String baseUrl,
     SessionModel session,
   ) async {
+    debugPrint('[TP_OLD_DBG] getFirmwareVersion() called');
     final dio = _buildDio(baseUrl);
     try {
+      final url = _buildUrl(baseUrl, 'StatusRpm.htm', session);
+      debugPrint('[TP_OLD_DBG] getFirmwareVersion fetching from: $url');
       final response = await dio.get<String>(
-        _buildUrl(baseUrl, 'StatusRpm.htm', session),
+        url,
         options: _sessionOptions(session),
       );
       final html = response.data ?? '';
       final statusPara = _parseJsArray(html, 'statusPara');
+      debugPrint('[TP_OLD_DBG] getFirmwareVersion statusPara length: ${statusPara.length}, items: ${statusPara.take(10).toList()}');
       if (statusPara.length > 5) {
+        debugPrint('[TP_OLD_DBG] getFirmwareVersion returning: "${statusPara[5]}"');
         return statusPara[5];
       }
-      return '3.x.x (demo)';
-    } catch (_) {
-      return '3.x.x (demo)';
+      throw Exception('No firmware data from router');
+    } catch (e) {
+      debugPrint('[TP_OLD_DBG] getFirmwareVersion EXCEPTION: $e');
+      rethrow;
     }
   }
 
@@ -466,6 +545,19 @@ class TplinkOldDriver implements RouterDriver {
   }
 
   Options _sessionOptions(SessionModel session) {
+    if (session.authMethod == 'form_redirect') {
+      final cookie = session.sessionCookie;
+      debugPrint('[TP_OLD_DBG] _sessionOptions form_redirect — has sessionCookie: ${cookie != null && cookie.isNotEmpty}');
+      return Options(
+        headers: {
+          if (cookie != null && cookie.isNotEmpty)
+            'Cookie': cookie,
+          'Referer': session.baseUrl,
+        },
+        validateStatus: (s) => s != null && s < 600,
+      );
+    }
+    debugPrint('[TP_OLD_DBG] _sessionOptions basic — token present: ${session.token != null}');
     return Options(
       headers: {
         if (session.token != null) ...{
@@ -480,6 +572,15 @@ class TplinkOldDriver implements RouterDriver {
 
   Map<String, dynamic> _refererHeader(String baseUrl, SessionModel session) {
     final url = _buildUrl(baseUrl, '', session);
+    if (session.authMethod == 'form_redirect') {
+      final cookie = session.sessionCookie;
+      debugPrint('[TP_OLD_DBG] _refererHeader form_redirect — url: $url, hasCookie: ${cookie != null && cookie.isNotEmpty}');
+      return {
+        'Referer': url,
+        if (cookie != null && cookie.isNotEmpty) 'Cookie': cookie,
+      };
+    }
+    debugPrint('[TP_OLD_DBG] _refererHeader basic — url: $url');
     return {
       'Referer': url,
       if (session.token != null) ...{
@@ -497,21 +598,33 @@ class TplinkOldDriver implements RouterDriver {
         session.token != 'demo_stok' &&
         !session.token!.contains(':') &&
         session.token!.length < 32) {
-      // For stok, inject it into the path: /userRpm/${session.token}/${path}
-      return '$cleanBaseUrl/userRpm/${session.token}/$path';
+      final url = '$cleanBaseUrl/userRpm/${session.token}/$path';
+      debugPrint('[TP_OLD_DBG] _buildUrl stok path: $url');
+      return url;
     }
-    return '$cleanBaseUrl/userRpm/$path';
+    final url = '$cleanBaseUrl/userRpm/$path';
+    debugPrint('[TP_OLD_DBG] _buildUrl simple path: $url');
+    return url;
   }
 
   List<String> _parseJsArray(String html, String arrayName) {
+    debugPrint('[TP_OLD_DBG] _parseJsArray looking for "$arrayName" in ${html.length} chars');
     final regex = RegExp(
-      r'var\s+' + arrayName + r'\s*=\s*(?:new\s+Array\s*\((.*?)\)|\[(.*?)\])\s*;',
+      r'var\s+' + arrayName + r'\s*=\s*(?:new\s+Array\s*\((.*?)\)|\[(.*?)\])\s*;?',
       dotAll: true,
     );
     final match = regex.firstMatch(html);
-    if (match == null) return [];
+    if (match == null) {
+      debugPrint('[TP_OLD_DBG] _parseJsArray "$arrayName" -> NO MATCH (regex failed)');
+      return [];
+    }
 
-    final arrayContent = match.group(1) ?? match.group(2) ?? '';
+    var arrayContent = match.group(1) ?? match.group(2) ?? '';
+    debugPrint('[TP_OLD_DBG] _parseJsArray "$arrayName" raw content (first 300): ${arrayContent.substring(0, arrayContent.length.clamp(0, 300))}');
+
+    // Strip single-line comments before extracting items
+    arrayContent = arrayContent.replaceAll(RegExp(r'//.*'), '');
+    debugPrint('[TP_OLD_DBG] _parseJsArray "$arrayName" after comment strip (first 300): ${arrayContent.substring(0, arrayContent.length.clamp(0, 300))}');
 
     final itemRegex = RegExp(r'"([^"\\]*(?:\\.[^"\\]*)*)"|'
         r"'([^'\\]*(?:\\.[^'\\]*)*)'|"
@@ -520,10 +633,11 @@ class TplinkOldDriver implements RouterDriver {
     final items = <String>[];
     for (final m in itemRegex.allMatches(arrayContent)) {
       final value = m.group(1) ?? m.group(2) ?? m.group(3);
-      if (value != null) {
+      if (value != null && value.isNotEmpty) {
         items.add(value.trim());
       }
     }
+    debugPrint('[TP_OLD_DBG] _parseJsArray "$arrayName" -> ${items.length} items: $items');
     return items;
   }
 
@@ -556,68 +670,12 @@ class TplinkOldDriver implements RouterDriver {
         ));
       }
     }
-    return devices.isEmpty ? _demoClients() : devices;
+    return devices;
   }
 
   bool _isNetworkError(DioException e) {
     return e.type != DioExceptionType.badResponse;
   }
-
-  // ---------------------------------------------------------------------------
-  // Demo fallbacks
-  // ---------------------------------------------------------------------------
-
-  WifiInfoModel _demoWifiInfo() => const WifiInfoModel(
-        ssid: 'TP-Link_Demo',
-        password: 'demo1234',
-        securityMode: 'WPA2-PSK',
-        channel: '6',
-        band: '2.4GHz',
-        enabled: true,
-        mode: '11bgn mixed',
-        channelWidth: '20MHz',
-        maxTxRate: '300Mbps',
-        wirelessMac: 'AA:BB:CC:DD:EE:11',
-        wdsStatus: 'Disabled',
-        wirelessRadio: true,
-      );
-
-  WanInfoModel _demoWanInfo() => const WanInfoModel(
-        wanIp: '203.0.113.42',
-        gateway: '203.0.113.1',
-        dns1: '8.8.8.8',
-        dns2: '8.8.4.4',
-        connectionType: 'DHCP',
-        connected: true,
-        uptime: '2d 14h 30m',
-        lanMac: 'AA:BB:CC:DD:EE:10',
-        lanIp: '192.168.1.1',
-        lanSubnetMask: '255.255.255.0',
-        hardwareVersion: 'Archer C20 v5 00000000',
-        wanMac: 'AA:BB:CC:DD:EE:12',
-        subnetMask: '255.255.255.248',
-        bytesReceived: '42,192,840 Bytes',
-        bytesSent: '12,940,320 Bytes',
-        packetsReceived: '30,240 Packets',
-        packetsSent: '18,520 Packets',
-      );
-
-  List<ConnectedDeviceModel> _demoClients() => const [
-        ConnectedDeviceModel(
-          hostname: 'android-phone',
-          macAddress: 'AA:BB:CC:DD:EE:01',
-          ipAddress: '192.168.0.101',
-          connectionType: 'WiFi',
-          isOnline: true,
-        ),
-        ConnectedDeviceModel(
-          hostname: 'laptop',
-          macAddress: 'AA:BB:CC:DD:EE:02',
-          ipAddress: '192.168.0.102',
-          connectionType: 'Ethernet',
-          isOnline: true,
-        ),
-      ];
 
   // ---------------------------------------------------------------------------
   // Network Configs (WAN, LAN, MAC Clone)
@@ -634,7 +692,7 @@ class TplinkOldDriver implements RouterDriver {
       final html = response.data ?? '';
       final dhcpInf = _parseJsArray(html, 'dhcpInf');
       if (dhcpInf.isEmpty) {
-        return _demoWanConfig();
+        throw Exception('No wan config data from router');
       }
       final ipAddress = dhcpInf.length > 13 ? dhcpInf[13] : '0.0.0.0';
       final subnetMask = dhcpInf.length > 14 ? dhcpInf[14] : '0.0.0.0';
@@ -656,7 +714,7 @@ class TplinkOldDriver implements RouterDriver {
         hostName: hostName,
       );
     } catch (_) {
-      return _demoWanConfig();
+      rethrow;
     }
   }
 
@@ -717,7 +775,7 @@ class TplinkOldDriver implements RouterDriver {
       final html = response.data ?? '';
       final lanPara = _parseJsArray(html, 'lanPara');
       if (lanPara.isEmpty) {
-        return _demoLanConfig();
+        throw Exception('No lan config data from router');
       }
 
       final macAddress = lanPara.length > 0 ? lanPara[0] : '';
@@ -732,7 +790,7 @@ class TplinkOldDriver implements RouterDriver {
         customSubnetMask: customSubnetMask,
       );
     } catch (_) {
-      return _demoLanConfig();
+      rethrow;
     }
   }
 
@@ -789,7 +847,7 @@ class TplinkOldDriver implements RouterDriver {
       final macCloneInf = _parseJsArray(html, 'macCloneInf');
 
       if (macCloneList.isEmpty || macCloneInf.isEmpty) {
-        return _demoMacClone();
+        throw Exception('No mac clone data from router');
       }
 
       final wanMac = macCloneList.length > 0 ? macCloneList[0] : '';
@@ -804,7 +862,7 @@ class TplinkOldDriver implements RouterDriver {
         wanPortCount: wanPortCount,
       );
     } catch (_) {
-      return _demoMacClone();
+      rethrow;
     }
   }
 
@@ -847,32 +905,6 @@ class TplinkOldDriver implements RouterDriver {
     }
   }
 
-  // Demo fallbacks for network configurations
-  WanConfigModel _demoWanConfig() => const WanConfigModel(
-        ipAddress: '10.0.0.100',
-        subnetMask: '255.255.255.0',
-        gateway: '10.0.0.1',
-        mtu: 1500,
-        useStaticDns: false,
-        primaryDns: '8.8.8.8',
-        secondaryDns: '8.8.4.4',
-        hostName: 'TL-WR841HP',
-      );
-
-  LanConfigModel _demoLanConfig() => const LanConfigModel(
-        macAddress: 'C4-E9-84-5C-3A-90',
-        ipAddress: '192.168.0.1',
-        subnetMaskIndex: 2,
-        customSubnetMask: '255.255.255.0',
-      );
-
-  MacCloneModel _demoMacClone() => const MacCloneModel(
-        wanMac: 'C4-E9-84-5C-3A-91',
-        factoryMac: 'C4-E9-84-5C-3A-91',
-        pcMac: '00-24-32-B0-68-E9',
-        wanPortCount: 1,
-      );
-
   // ---------------------------------------------------------------------------
   // Wireless Configs (Settings, Security, MAC Filtering, Advanced, Statistics)
   // ---------------------------------------------------------------------------
@@ -888,7 +920,7 @@ class TplinkOldDriver implements RouterDriver {
       final html = response.data ?? '';
       final wlanPara = _parseJsArray(html, 'wlanPara');
       if (wlanPara.isEmpty) {
-        return _demoWirelessSettings();
+        throw Exception('No wireless settings data from router');
       }
 
       final ssid = wlanPara.length > 3 ? wlanPara[3] : '';
@@ -911,7 +943,7 @@ class TplinkOldDriver implements RouterDriver {
         broadcastEnabled: broadcastEnabled,
       );
     } catch (_) {
-      return _demoWirelessSettings();
+      rethrow;
     }
   }
 
@@ -978,7 +1010,7 @@ class TplinkOldDriver implements RouterDriver {
       final html = response.data ?? '';
       final wlanPara = _parseJsArray(html, 'wlanPara');
       if (wlanPara.isEmpty) {
-        return _demoWirelessSecurity();
+        throw Exception('No wireless security data from router');
       }
 
       final secTypeIndex = wlanPara.length > 2 ? (int.tryParse(wlanPara[2]) ?? 3) : 3;
@@ -995,7 +1027,7 @@ class TplinkOldDriver implements RouterDriver {
         groupKeyUpdatePeriod: groupKeyUpdatePeriod,
       );
     } catch (_) {
-      return _demoWirelessSecurity();
+      rethrow;
     }
   }
 
@@ -1071,7 +1103,7 @@ class TplinkOldDriver implements RouterDriver {
       final wlanFilterList = _parseJsArray(html, 'wlanFilterList');
 
       if (wlanFilterPara.isEmpty) {
-        return _demoWirelessMacFilter();
+        throw Exception('No wireless mac filter data from router');
       }
 
       final enabled = wlanFilterPara[0] == '1';
@@ -1101,7 +1133,7 @@ class TplinkOldDriver implements RouterDriver {
         entries: entries,
       );
     } catch (_) {
-      return _demoWirelessMacFilter();
+      rethrow;
     }
   }
 
@@ -1218,7 +1250,7 @@ class TplinkOldDriver implements RouterDriver {
       final html = response.data ?? '';
       final wlanAdv = _parseJsArray(html, 'wlanAdv');
       if (wlanAdv.isEmpty) {
-        return _demoWirelessAdvanced();
+        throw Exception('No wireless advanced data');
       }
 
       final beaconInterval = wlanAdv.length > 1 ? (int.tryParse(wlanAdv[1]) ?? 100) : 100;
@@ -1239,7 +1271,7 @@ class TplinkOldDriver implements RouterDriver {
         apIsolationEnabled: apIsolationEnabled,
       );
     } catch (_) {
-      return _demoWirelessAdvanced();
+      rethrow;
     }
   }
 
@@ -1299,7 +1331,7 @@ class TplinkOldDriver implements RouterDriver {
       final hostList = _parseJsArray(html, 'hostList');
 
       if (wlanHostPara.isEmpty || hostList.isEmpty) {
-        return _demoWirelessStations();
+        throw Exception('No wireless station data');
       }
 
       final itemLength = int.tryParse(wlanHostPara[4]) ?? 4;
@@ -1340,53 +1372,9 @@ class TplinkOldDriver implements RouterDriver {
 
       return stations;
     } catch (_) {
-      return _demoWirelessStations();
+      rethrow;
     }
   }
-
-  // Demo Fallbacks for Wireless configurations
-  WirelessSettingsModel _demoWirelessSettings() => const WirelessSettingsModel(
-        ssid: 'TP-LINK_Demo',
-        regionIndex: 94,
-        txPowerIndex: 1,
-        channelIndex: 15,
-        modeIndex: 5,
-        chanWidthIndex: 2,
-        rateIndex: 71,
-        broadcastEnabled: true,
-      );
-
-  WirelessSecurityModel _demoWirelessSecurity() => const WirelessSecurityModel(
-        secTypeIndex: 3,
-        pskSecOpt: 3,
-        pskCipher: 1,
-        password: 'demo1234password',
-        groupKeyUpdatePeriod: 0,
-      );
-
-  WirelessMacFilterModel _demoWirelessMacFilter() => const WirelessMacFilterModel(
-        enabled: false,
-        ruleIndex: 1,
-        entries: [
-          MacFilterEntry(macAddress: 'AA-BB-CC-DD-EE-01', description: 'Office Phone', enabled: true),
-          MacFilterEntry(macAddress: 'AA-BB-CC-DD-EE-02', description: 'Laptop Filtered', enabled: false),
-        ],
-      );
-
-  WirelessAdvancedModel _demoWirelessAdvanced() => const WirelessAdvancedModel(
-        beaconInterval: 100,
-        rtsThreshold: 2346,
-        fragmentationThreshold: 2346,
-        dtimInterval: 1,
-        wmmEnabled: true,
-        shortGiEnabled: true,
-        apIsolationEnabled: false,
-      );
-
-  List<WirelessStationEntry> _demoWirelessStations() => const [
-        WirelessStationEntry(macAddress: '84-F3-EB-00-11-22', status: 'WPA2-PSK', packetsSent: 43210, packetsReceived: 56789),
-        WirelessStationEntry(macAddress: '3C-15-C2-AA-BB-CC', status: 'WPA2-PSK', packetsSent: 1204, packetsReceived: 3491),
-      ];
 
   // ---------------------------------------------------------------------------
   // DHCP
@@ -1474,21 +1462,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       if (entries.isNotEmpty) return entries;
     } catch (_) {}
-    // demo
-    return const [
-      DhcpClientEntry(
-        hostname: 'android-device',
-        macAddress: '00-24-32-B0-68-E9',
-        ipAddress: '192.168.0.101',
-        leaseExpires: '01:58:57',
-      ),
-      DhcpClientEntry(
-        hostname: 'MacBook-Pro',
-        macAddress: 'A4-7B-9C-21-F0-8D',
-        ipAddress: '192.168.0.102',
-        leaseExpires: '07:12:40',
-      ),
-    ];
+    return const [];
   }
 
   @override
@@ -1595,24 +1569,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       return entries;
     } catch (_) {}
-
-    // Demo / fallback data
-    return const [
-      VirtualServerEntry(
-        externalPort: '80',
-        internalPort: '80',
-        ipAddress: '192.168.0.100',
-        protocol: 2, // TCP
-        enabled: true,
-      ),
-      VirtualServerEntry(
-        externalPort: '443',
-        internalPort: '443',
-        ipAddress: '192.168.0.101',
-        protocol: 2, // TCP
-        enabled: true,
-      ),
-    ];
+    return const [];
   }
 
   @override
@@ -1720,17 +1677,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       return entries;
     } catch (_) {}
-
-    // Demo / fallback data
-    return const [
-      PortTriggerEntry(
-        triggerPort: '6112',
-        triggerProtocol: 2, // TCP
-        incomingPorts: '6112',
-        incomingProtocol: 2, // TCP
-        enabled: true,
-      ),
-    ];
+    return const [];
   }
 
   @override
@@ -1803,7 +1750,7 @@ class TplinkOldDriver implements RouterDriver {
         );
       }
     } catch (_) {}
-    return const DmzModel(enabled: false, dmzIp: '192.168.0.100');
+    return DmzModel.defaults();
   }
 
   @override
@@ -1866,28 +1813,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       return UpnpModel(enabled: enabled, portMappings: mappings);
     } catch (_) {}
-
-    return const UpnpModel(
-      enabled: true,
-      portMappings: [
-        UpnpPortEntry(
-          description: 'Skype (TCP)',
-          externalPort: '12345',
-          protocol: 'TCP',
-          internalPort: '12345',
-          ipAddress: '192.168.0.101',
-          status: 'Enabled',
-        ),
-        UpnpPortEntry(
-          description: 'uTorrent (UDP)',
-          externalPort: '23456',
-          protocol: 'UDP',
-          internalPort: '23456',
-          ipAddress: '192.168.0.102',
-          status: 'Enabled',
-        ),
-      ],
-    );
+    return const UpnpModel(enabled: false, portMappings: []);
   }
 
   @override
@@ -1928,12 +1854,7 @@ class TplinkOldDriver implements RouterDriver {
         );
       }
     } catch (_) {}
-
-    return const ParentalControlConfig(
-      enabled: false,
-      parentMac: '',
-      managingMac: '00-24-32-B0-68-E9',
-    );
+    return ParentalControlConfig.defaults();
   }
 
   @override
@@ -1993,17 +1914,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       return entries;
     } catch (_) {}
-
-    return const [
-      ParentalControlRule(
-        childMac: '00-24-32-B0-68-E9',
-        description: 'Block YouTube',
-        scheduleIndex: 255,
-        scheduleName: 'Permanent',
-        enabled: true,
-        urls: ['youtube.com'],
-      ),
-    ];
+    return const [];
   }
 
   Future<List<String>> _getUrlsForRule(String baseUrl, SessionModel session, int index) async {
@@ -2143,9 +2054,7 @@ class TplinkOldDriver implements RouterDriver {
       }
       return devices;
     } catch (_) {}
-    return const [
-      {'mac': '00-24-32-B0-68-E9', 'name': '192.168.0.101'},
-    ];
+    return const [];
   }
 
   // ---------------------------------------------------------------------------
@@ -2706,5 +2615,657 @@ class TplinkOldDriver implements RouterDriver {
       return entries;
     } catch (_) {}
     return const [];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Settings
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<BandwidthSettings> getBandwidthSettings(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/QoSCfgRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'QoSCfgPara');
+      if (values.length >= 3) {
+        return BandwidthSettings(
+          enabled: (int.tryParse(values[0]) ?? 0) == 1,
+          upBandwidth: int.tryParse(values[1]) ?? 512,
+          downBandwidth: int.tryParse(values[2]) ?? 2048,
+        );
+      }
+    } catch (_) {}
+    return const BandwidthSettings();
+  }
+
+  @override
+  Future<void> saveBandwidthSettings(
+    String baseUrl,
+    SessionModel session,
+    BandwidthSettings settings,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'QoSCtrl=${settings.enabled ? 1 : 0}'
+          '&userWanType=1'
+          '&up_bandWidth=${settings.upBandwidth}'
+          '&down_bandWidth=${settings.downBandwidth}'
+          '&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/QoSCfgRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bandwidth Control — Rules
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<BandwidthRuleEntry>> getBandwidthRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/QoSRuleListRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'QoSRuleListArray');
+      // QoSRuleListArray groups of 8:
+      // id, desc, ?, maxUp, minUp, maxDown, minDown, protocol
+      final entries = <BandwidthRuleEntry>[];
+      int i = 0;
+      while (i + 7 < values.length) {
+        final idStr = values[i];
+        final id = int.tryParse(idStr) ?? 0;
+        if (id == 0 && values[i + 1].isEmpty) break;
+        final desc = values[i + 1];
+        // Parse IP range and ports from desc if possible
+        final ipPortParts = desc.split(' - ');
+        String startIp = '';
+        String endIp = '';
+        int startPort = 0;
+        int endPort = 0;
+        // desc format: "192.168.0.100/1 - 65535" or "192.168.0.100 - 192.168.0.200/1 - 65535"
+        final slashIdx = desc.indexOf('/');
+        if (slashIdx >= 0) {
+          final ipPart = desc.substring(0, slashIdx);
+          final portPart = desc.substring(slashIdx + 1);
+          final portParts = portPart.split(' - ');
+          startPort = int.tryParse(portParts[0]) ?? 0;
+          endPort = portParts.length > 1 ? int.tryParse(portParts[1]) ?? 0 : startPort;
+          final ipParts = ipPart.split(' - ');
+          startIp = ipParts[0];
+          endIp = ipParts.length > 1 ? ipParts[1] : startIp;
+        } else {
+          startIp = desc;
+          endIp = desc;
+        }
+        final maxUp = int.tryParse(values[i + 3]) ?? 0;
+        final minUp = int.tryParse(values[i + 4]) ?? 0;
+        final maxDown = int.tryParse(values[i + 5]) ?? 0;
+        final minDown = int.tryParse(values[i + 6]) ?? 0;
+        final protocol = int.tryParse(values[i + 7]) ?? 0;
+        entries.add(BandwidthRuleEntry(
+          id: id,
+          startIp: startIp,
+          endIp: endIp,
+          startPort: startPort,
+          endPort: endPort,
+          protocol: protocol,
+          minUp: minUp,
+          maxUp: maxUp,
+          minDown: minDown,
+          maxDown: maxDown,
+          enabled: true,
+        ));
+        i += 8;
+      }
+      return entries;
+    } catch (_) {}
+    return const [];
+  }
+
+  @override
+  Future<void> saveBandwidthRule(
+    String baseUrl,
+    SessionModel session,
+    BandwidthRuleEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final curEditId = index ?? 0;
+      final query = 'enable=true'
+          '&start_ip_addr=${Uri.encodeComponent(entry.startIp)}'
+          '&end_ip_addr=${Uri.encodeComponent(entry.endIp)}'
+          '&start_port=${entry.startPort}'
+          '&end_port=${entry.endPort}'
+          '&protocol=${entry.protocol}'
+          '&min_up_band_width=${entry.minUp}'
+          '&max_up_band_width=${entry.maxUp}'
+          '&min_down_band_width=${entry.minDown}'
+          '&max_down_band_width=${entry.maxDown}'
+          '&Save=Save&curEditId=$curEditId&Page=1';
+      await dio.get<String>(
+        '$baseUrl/userRpm/QoSRuleListRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteBandwidthRule(String baseUrl, SessionModel session, int index) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/QoSRuleListRpm.htm?Delete=$index&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllBandwidthRules(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/QoSRuleListRpm.htm?DelAll=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> enableBandwidthRule(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/QoSRuleListRpm.htm?enable=${enabled ? 1 : 0}&enableId=$id&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — ARP List
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<ArpEntry>> getArpList(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingListRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'arpClientListDyn');
+      // arpClientListDyn groups of 3: flag, mac, ip
+      final entries = <ArpEntry>[];
+      int i = 0;
+      while (i + 2 < values.length) {
+        final flagStr = values[i];
+        final flag = int.tryParse(flagStr) ?? -1;
+        if (flag < 0) break;
+        final mac = values[i + 1];
+        final ip = values[i + 2];
+        if (mac.isEmpty && ip.isEmpty) break;
+        entries.add(ArpEntry(flag: flag, mac: mac, ip: ip));
+        i += 3;
+      }
+      return entries;
+    } catch (_) {}
+    return const [];
+  }
+
+  @override
+  Future<void> bindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingListRpm.htm?reserve=1&ip=$ip&mac=$mac&lock=0',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> unbindArpEntry(String baseUrl, SessionModel session, String ip, String mac) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingListRpm.htm?delete=1&ip=$ip&mac=$mac&lock=0',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // IP & MAC Binding — Binding Settings
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<List<BindingEntry>> getBindingEntries(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'arpFixmapList');
+      // arpFixmapList groups of 3: mac, ip, state(1=enabled)
+      final entries = <BindingEntry>[];
+      int i = 0;
+      while (i + 2 < values.length) {
+        final mac = values[i];
+        if (mac.isEmpty) break;
+        final ip = values[i + 1];
+        final enabled = (int.tryParse(values[i + 2]) ?? 0) == 1;
+        entries.add(BindingEntry(id: i ~/ 3, mac: mac, ip: ip, enabled: enabled));
+        i += 3;
+      }
+      return entries;
+    } catch (_) {}
+    return const [];
+  }
+
+  @override
+  Future<void> saveBindingEntry(
+    String baseUrl,
+    SessionModel session,
+    BindingEntry entry, {
+    int? index,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final selIndex = index ?? 0;
+      final query = 'State=${entry.enabled ? 1 : 0}'
+          '&Mac=${Uri.encodeComponent(entry.mac)}'
+          '&Ip=${Uri.encodeComponent(entry.ip)}'
+          '&Changed=0&SelIndex=$selIndex&Page=1&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteBindingEntry(String baseUrl, SessionModel session, int id) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?Delete=$id&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAllBindingEntries(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?doAll=DelAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> enableAllBindingEntries(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?doAll=EnAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> disableAllBindingEntries(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?doAll=DisAll&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> enableBindingEntry(
+    String baseUrl,
+    SessionModel session, {
+    required int id,
+    required bool enabled,
+  }) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.get<String>(
+        '$baseUrl/userRpm/LanArpBindingRpm.htm?enable=${enabled ? 1 : 0}&enableId=$id&Page=1',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic DNS
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<DdnsConfig> getDdnsConfig(String baseUrl, SessionModel session) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/DdnsAddRpm.htm',
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'serInf');
+      if (values.length >= 9) {
+        return DdnsConfig(
+          username: values[0],
+          password: values[1],
+          provider: int.tryParse(values[5]) ?? 3,
+          active: (int.tryParse(values[8]) ?? 0) == 1,
+        );
+      }
+    } catch (_) {}
+    return const DdnsConfig();
+  }
+
+  @override
+  Future<void> saveDdnsConfig(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'provider=${config.provider}'
+          '&username=${Uri.encodeComponent(config.username)}'
+          '&pwd=${Uri.encodeComponent(config.password)}'
+          '&cliUrl=&Save=Save';
+      await dio.get<String>(
+        '$baseUrl/userRpm/NoipDdnsRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<TimeModel> getSystemTime(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        _buildUrl(baseUrl, 'DateTimeCfgRpm.htm', session),
+        options: _sessionOptions(session),
+      );
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'time');
+      if (values.length >= 7) {
+        return TimeModel(
+          year: int.tryParse(values[0]) ?? 2025,
+          month: int.tryParse(values[1]) ?? 1,
+          day: int.tryParse(values[2]) ?? 1,
+          hour: int.tryParse(values[3]) ?? 0,
+          minute: int.tryParse(values[4]) ?? 0,
+          second: int.tryParse(values[5]) ?? 0,
+          timezone: int.tryParse(values[6]) ?? 0,
+        );
+      }
+    } catch (_) {}
+    throw Exception('Failed to get system time');
+  }
+
+  @override
+  Future<void> setSystemTime(
+    String baseUrl,
+    SessionModel session,
+    TimeModel config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'year=${config.year}&month=${config.month}&day=${config.day}'
+          '&hour=${config.hour}&minute=${config.minute}&second=${config.second}'
+          '&timezone=${config.timezone}&Save=Save';
+      await dio.post<dynamic>(
+        _buildUrl(baseUrl, 'DateTimeCfgRpm.htm', session),
+        data: query,
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<String> getDiagnostics(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        _buildUrl(baseUrl, 'DiagnosticRpm.htm', session),
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  Future<String> ping(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'ping_addr=${Uri.encodeComponent(address)}&doType=ping&sendNum=4&pSize=64&overTime=800&trHops=20';
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/PingIframeRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  Future<String> traceroute(
+    String baseUrl,
+    SessionModel session,
+    String address,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'ping_addr=${Uri.encodeComponent(address)}&doType=trace&sendNum=4&pSize=64&overTime=800&trHops=20';
+      final response = await dio.get<String>(
+        '$baseUrl/userRpm/PingIframeRpm.htm?$query',
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  Future<void> factoryReset(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.post<dynamic>(
+        _buildUrl(baseUrl, 'RestoreDefaultCfgRpm.htm', session),
+        data: 'Save=Save&confirm=1&noclick=1&noscript=1',
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } on DioException catch (e) {
+      if (!_isNetworkError(e)) {
+        throw DriverException(
+          message: 'Factory reset failed: ${e.message}',
+          code: 'TPLINK_OLD_FACTORY_RESET_ERROR',
+        );
+      }
+    }
+  }
+
+  @override
+  Future<String> getFirmwareUpgradeInfo(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        _buildUrl(baseUrl, 'SoftwareUpgradeRpm.htm', session),
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  Future<void> upgradeFirmware(
+    String baseUrl,
+    SessionModel session,
+    SoftwareUpgradeModel config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'FWUpload=Upload&url=${config.url}';
+      await dio.post<String>(
+        _buildUrl(baseUrl, 'SoftwareUpgradeRpm.htm', session),
+        data: query,
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> backupConfig(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.post<String>(
+        _buildUrl(baseUrl, 'BakNRestoreRpm.htm', session),
+        data: 'Backup=Backup',
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> restoreConfig(
+    String baseUrl,
+    SessionModel session,
+    BackupRestoreModel config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      await dio.post<dynamic>(
+        _buildUrl(baseUrl, 'BakNRestoreRpm.htm', session),
+        data: 'Restore=Restore',
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> changeLoginPassword(
+    String baseUrl,
+    SessionModel session,
+    PasswordModel config,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final query = 'Save=Save&username=${Uri.encodeComponent('admin')}'
+          '&oldPwd=${Uri.encodeComponent(config.currentPassword)}'
+          '&newPwd=${Uri.encodeComponent(config.newPassword)}'
+          '&confirmPwd=${Uri.encodeComponent(config.confirmPassword)}';
+      await dio.post<dynamic>(
+        _buildUrl(baseUrl, 'ChangeLoginPwdRpm.htm', session),
+        data: query,
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          headers: _refererHeader(baseUrl, session),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> loginDdns(
+    String baseUrl,
+    SessionModel session,
+    DdnsConfig config,
+  ) async {}
+
+  @override
+  Future<String> getSystemLogs(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        _buildUrl(baseUrl, 'SystemLogRpm.htm', session),
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  Future<String> getSystemStatistics(
+    String baseUrl,
+    SessionModel session,
+  ) async {
+    final dio = _buildDio(baseUrl);
+    try {
+      final response = await dio.get<String>(
+        _buildUrl(baseUrl, 'SystemStatisticRpm.htm', session),
+        options: _sessionOptions(session),
+      );
+      return response.data ?? '';
+    } catch (_) {}
+    return '';
   }
 }
