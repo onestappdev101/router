@@ -66,12 +66,6 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
                   const SizedBox(height: 16),
                   Text('Failed to load client list', style: AppTextStyle.bodyMedium.copyWith(color: AppColors.error)),
                   const SizedBox(height: 12),
-                  ElevatedButton.icon(
-                    onPressed: _load,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-                  ),
                 ],
               ),
             );

@@ -389,7 +389,25 @@ class TplinkOldDriver implements RouterDriver {
         _buildUrl(baseUrl, 'AssignedIpAddrListRpm.htm', session),
         options: _sessionOptions(session),
       );
-      return _parseClientsHtml(response.data ?? '');
+      final body = response.data ?? '';
+      final values = _parseJsArray(body, 'DHCPDynList');
+      final devices = <ConnectedDeviceModel>[];
+      int i = 0;
+      while (i + 3 < values.length) {
+        final hostname = values[i];
+        final mac = values[i + 1];
+        final ip = values[i + 2];
+        if (mac.isEmpty && ip.isEmpty) break;
+        devices.add(ConnectedDeviceModel(
+          hostname: hostname.isEmpty ? '(unknown)' : hostname,
+          macAddress: mac,
+          ipAddress: ip,
+          connectionType: 'WiFi',
+          isOnline: true,
+        ));
+        i += 4;
+      }
+      return devices;
     } catch (_) {
       rethrow;
     }

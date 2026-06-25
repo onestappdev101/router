@@ -75,12 +75,6 @@ class LanCard extends StatelessWidget {
           const Icon(Icons.error_outline, color: Colors.orange, size: 28),
           const SizedBox(height: 8),
           const Text('Failed to load LAN data.'),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: ctrl.refreshAll,
-            icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('Retry'),
-          ),
         ],
       ),
     );
