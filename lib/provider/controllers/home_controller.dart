@@ -3,7 +3,7 @@ import '../../core/constants/app_state.dart';
 
 /// ViewModel for the Home tab navigation and general app state.
 class HomeController extends ChangeNotifier {
-  AppState _state = AppState.idle;
+  final AppState _state = AppState.idle;
   int _currentTabIndex = 0;
   String? _error;
 
@@ -16,8 +16,5 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
+
 }

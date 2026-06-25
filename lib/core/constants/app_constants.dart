@@ -1,7 +1,7 @@
 abstract final class AppConstants {
   // Network
   static const String defaultBaseUrl = 'http://192.168.1.1';
-  static const int connectionTimeoutSeconds = 10;
+  static const int connectionTimeoutSeconds = 30;
   static const int receiveTimeoutSeconds = 15;
   static const int scanTimeoutMs = 1200;
   static const int gatewayCheckTimeoutMs = 2000;

@@ -65,7 +65,7 @@ class _AdvancedRoutingScreenState extends State<AdvancedRoutingScreen>
         ),
       ),
       body: Consumer<AdvancedRoutingController>(
-        builder: (_, ctrl, __) => TabBarView(
+        builder: (_, ctrl, _) => TabBarView(
           controller: _tabController,
           children: [
             _StaticRoutesTab(ctrl: ctrl, onRefresh: _load),
@@ -278,7 +278,7 @@ class _StaticRoutesTab extends StatelessWidget {
                   title:  Text('Enabled', style: TextStyle(color: AppColors.textPrimary)),
                   value: enabled,
                   onChanged: (v) => setDialogState(() => enabled = v),
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ],
             ),

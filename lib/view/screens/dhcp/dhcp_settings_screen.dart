@@ -116,22 +116,9 @@ class _DhcpSettingsScreenState extends State<DhcpSettingsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('DHCP Settings', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
-        actions: [
-          Consumer<DhcpSettingsController>(
-            builder: (_, ctrl, __) => ctrl.isSaving
-                ? Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
-                  )
-                : TextButton(
-                    onPressed: _save,
-                    child: Text('Save', style: AppTextStyle.label.copyWith(color: AppColors.primary)),
-                  ),
-          ),
-        ],
       ),
       body: Consumer<DhcpSettingsController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           return Form(
             key: _formKey,

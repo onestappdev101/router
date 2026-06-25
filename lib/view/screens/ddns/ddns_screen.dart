@@ -38,7 +38,7 @@ class _DdnsScreenState extends State<DdnsScreen> {
         ),
       ),
       body: Consumer<DdnsController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -198,6 +198,7 @@ class _DdnsFormState extends State<_DdnsForm> {
                 ctrl.login(dash.repository!, dash.session!, config);
               },
               style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.transparent,
                 foregroundColor: AppColors.primary,
                 side: BorderSide(color: AppColors.primary),
                 padding: const EdgeInsets.symmetric(vertical: 16),

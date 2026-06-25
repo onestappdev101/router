@@ -183,20 +183,24 @@ class _ParentalControlScreenState extends State<ParentalControlScreen> {
             tooltip: 'Refresh',
           ),
           Consumer<ParentalControlController>(
-            builder: (_, ctrl, __) => ctrl.isSaving
+            builder: (_, ctrl, _) => ctrl.isSaving
                 ? Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                   )
                 : TextButton(
+                    style: ButtonStyle(
+                      overlayColor: MaterialStateProperty.all(AppColors.primary.withValues(alpha: 0.1)),
+                    ),
                     onPressed: _saveGlobalConfig,
                     child: Text('Save', style: AppTextStyle.label.copyWith(color: AppColors.primary)),
                   ),
           ),
+          SizedBox(width: 12,)
         ],
       ),
       body: Consumer<ParentalControlController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
 
           return Form(
@@ -236,7 +240,7 @@ class _ParentalControlScreenState extends State<ParentalControlScreen> {
                           const Spacer(),
                           Switch(
                             value: _parentalEnabled,
-                            activeColor: AppColors.primary,
+                            activeThumbColor: AppColors.primary,
                             onChanged: (val) => setState(() => _parentalEnabled = val),
                           ),
                         ],
@@ -274,7 +278,7 @@ class _ParentalControlScreenState extends State<ParentalControlScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.08),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
                             ),
@@ -386,13 +390,12 @@ class _ParentalControlScreenState extends State<ParentalControlScreen> {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.child_care_rounded, color: AppColors.primary, size: 20),
+                child: Icon(Icons.child_care_rounded, color: Colors.white, size: 16),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -689,7 +692,7 @@ class _ParentalControlRuleFormDialogState extends State<ParentalControlRuleFormD
                     const Spacer(),
                     Switch(
                       value: _enabled,
-                      activeColor: AppColors.primary,
+                      activeThumbColor: AppColors.primary,
                       onChanged: (val) => setState(() => _enabled = val),
                     ),
                   ],
@@ -705,7 +708,7 @@ class _ParentalControlRuleFormDialogState extends State<ParentalControlRuleFormD
           child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
         ),
         Consumer<ParentalControlController>(
-          builder: (_, ctrl, __) => ElevatedButton(
+          builder: (_, ctrl, _) => ElevatedButton(
             onPressed: ctrl.isSaving ? null : _submit,
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: ctrl.isSaving

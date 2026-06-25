@@ -186,7 +186,7 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
         ],
       ),
       body: Consumer<DhcpReservationController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           if (ctrl.reservations.isEmpty) {
             return Center(
@@ -252,13 +252,12 @@ class _DhcpAddressReservationScreenState extends State<DhcpAddressReservationScr
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: entry.enabled ? AppColors.primary.withValues(alpha: 0.15) : AppColors.textSecondary.withValues(alpha: 0.1),
+              color: entry.enabled ? AppColors.primary : AppColors.textSecondary,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(Icons.bookmark_rounded, color: entry.enabled ? AppColors.primary : AppColors.textSecondary, size: 18),
+            child: Icon(Icons.bookmark_rounded, color: Colors.white, size: 16),
           ),
           const SizedBox(width: 12),
           Expanded(

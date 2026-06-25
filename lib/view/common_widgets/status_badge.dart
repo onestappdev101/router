@@ -71,24 +71,24 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = customLabel ?? _defaultLabel;
     return Container(
+      margin: EdgeInsets.only(bottom: 4),
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 6 : 10,
         vertical: compact ? 3 : 5,
       ),
       decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.12),
+        color: _color,
         borderRadius: BorderRadius.circular(100),
         border: Border.all(color: _color.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_icon, color: _color, size: compact ? 10 : 12),
+          Icon(_icon, color: Colors.white, size: compact ? 10 : 12),
           const SizedBox(width: 4),
-          Text(
-            label,
+          Text(label,
             style: AppTextStyle.overline.copyWith(
-              color: _color,
+              color: Colors.white,
               fontSize: compact ? 10 : 11,
             ),
           ),

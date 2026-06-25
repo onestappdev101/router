@@ -869,7 +869,7 @@ class _RuleFormDialogState extends State<_RuleFormDialog> {
             Row(children: [
               Text('Enabled', style: TextStyle(color: AppColors.textPrimary)),
               const Spacer(),
-              Switch(value: _enabled, activeColor: AppColors.primary, onChanged: (v) => setState(() => _enabled = v)),
+              Switch(value: _enabled, activeThumbColor: AppColors.primary, onChanged: (v) => setState(() => _enabled = v)),
             ]),
           ]),
         ),
@@ -913,9 +913,12 @@ Widget _buildCard({
         Row(
           children: [
             Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-              child: Icon(icon, color: AppColors.primary, size: 20),
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: Colors.white, size: 16),
             ),
             const SizedBox(width: 12),
             Expanded(

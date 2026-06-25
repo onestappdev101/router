@@ -387,7 +387,7 @@ class _WirelessSettingsScreenState extends State<WirelessSettingsScreen> {
                             Text('Enable SSID Broadcast', style: AppTextStyle.label),
                             Switch(
                               value: _broadcastEnabled,
-                              activeColor: AppColors.primary,
+                              activeThumbColor: AppColors.primary,
                               onChanged: (val) {
                                 setState(() {
                                   _broadcastEnabled = val;

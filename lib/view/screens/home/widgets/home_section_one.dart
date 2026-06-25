@@ -153,7 +153,8 @@ class _EditWifiButton extends StatelessWidget {
         icon: const Icon(Icons.edit_rounded, size: 16),
         label: const Text('Change Wi-Fi Password'),
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
           side: BorderSide(color: AppColors.primary),
           padding: const EdgeInsets.symmetric(vertical: 10),
           minimumSize: Size.zero,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static bool isDark = true;
+  static bool isDark = false;
 
   // Brand
   static Color get primary => const Color(0xFF1A73E8);

@@ -266,7 +266,7 @@ class _WanConfigScreenState extends State<WanConfigScreen> {
                             Text('Use These DNS Servers', style: AppTextStyle.label),
                             Switch(
                               value: _useStaticDns,
-                              activeColor: AppColors.primary,
+                              activeThumbColor: AppColors.primary,
                               onChanged: (val) {
                                 setState(() {
                                   _useStaticDns = val;

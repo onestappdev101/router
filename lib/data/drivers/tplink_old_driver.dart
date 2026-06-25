@@ -666,31 +666,6 @@ class TplinkOldDriver implements RouterDriver {
     return pattern.firstMatch(html)?.group(1)?.trim();
   }
 
-  List<ConnectedDeviceModel> _parseClientsHtml(String html) {
-    final rows = RegExp(r'<tr[^>]*>(.*?)</tr>', dotAll: true)
-        .allMatches(html)
-        .map((m) => m.group(1) ?? '')
-        .toList();
-
-    final devices = <ConnectedDeviceModel>[];
-    for (final row in rows) {
-      final cells = RegExp(r'<td[^>]*>(.*?)</td>')
-          .allMatches(row)
-          .map((m) => m.group(1)?.replaceAll(RegExp(r'<[^>]+>'), '').trim())
-          .toList();
-      if (cells.length >= 3) {
-        devices.add(ConnectedDeviceModel(
-          hostname: cells[0],
-          macAddress: cells[1],
-          ipAddress: cells[2],
-          connectionType: 'WiFi',
-          isOnline: true,
-        ));
-      }
-    }
-    return devices;
-  }
-
   bool _isNetworkError(DioException e) {
     return e.type != DioExceptionType.badResponse;
   }
@@ -796,7 +771,7 @@ class TplinkOldDriver implements RouterDriver {
         throw Exception('No lan config data from router');
       }
 
-      final macAddress = lanPara.length > 0 ? lanPara[0] : '';
+      final macAddress = lanPara.isNotEmpty ? lanPara[0] : '';
       final ipAddress = lanPara.length > 1 ? lanPara[1] : '';
       final subnetMaskIndex = lanPara.length > 2 ? (int.tryParse(lanPara[2]) ?? 2) : 2;
       final customSubnetMask = lanPara.length > 3 ? lanPara[3] : '255.255.255.0';
@@ -868,10 +843,10 @@ class TplinkOldDriver implements RouterDriver {
         throw Exception('No mac clone data from router');
       }
 
-      final wanMac = macCloneList.length > 0 ? macCloneList[0] : '';
+      final wanMac = macCloneList.isNotEmpty ? macCloneList[0] : '';
       final factoryMac = macCloneList.length > 1 ? macCloneList[1] : '';
       final pcMac = macCloneInf.length > 1 ? macCloneInf[1] : '';
-      final wanPortCount = macCloneInf.length > 0 ? (int.tryParse(macCloneInf[0]) ?? 1) : 1;
+      final wanPortCount = macCloneInf.isNotEmpty ? (int.tryParse(macCloneInf[0]) ?? 1) : 1;
 
       return MacCloneModel(
         wanMac: wanMac,
@@ -1608,19 +1583,13 @@ class TplinkOldDriver implements RouterDriver {
 
       // Parse port ranges
       String exStart = entry.externalPort;
-      String exEnd = entry.externalPort;
       if (entry.externalPort.contains('-')) {
-        final parts = entry.externalPort.split('-');
-        exStart = parts[0];
-        exEnd = parts[1];
+        exStart = entry.externalPort.split('-')[0];
       }
 
       String inStart = entry.internalPort;
-      String inEnd = entry.internalPort;
       if (entry.internalPort.contains('-')) {
-        final parts = entry.internalPort.split('-');
-        inStart = parts[0];
-        inEnd = parts[1];
+        inStart = entry.internalPort.split('-')[0];
       }
 
       final query = 'ExPort=${Uri.encodeComponent(exStart)}&InPort=${Uri.encodeComponent(inStart)}'
@@ -2703,8 +2672,6 @@ class TplinkOldDriver implements RouterDriver {
         final id = int.tryParse(idStr) ?? 0;
         if (id == 0 && values[i + 1].isEmpty) break;
         final desc = values[i + 1];
-        // Parse IP range and ports from desc if possible
-        final ipPortParts = desc.split(' - ');
         String startIp = '';
         String endIp = '';
         int startPort = 0;

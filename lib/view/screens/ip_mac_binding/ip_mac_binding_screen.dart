@@ -36,12 +36,20 @@ class _IpMacBindingScreenState extends State<IpMacBindingScreen>
     super.dispose();
   }
 
-  void _load() {
+  void _load() async {
     final dash = Provider.of<DashboardController>(context, listen: false);
-    if (dash.repository == null || dash.session == null) return;
+    debugPrint('[IP-MAC] _load started — repo: ${dash.repository != null}, session: ${dash.session != null}');
+    if (dash.repository == null || dash.session == null) {
+      debugPrint('[IP-MAC] _load aborted — missing repo or session');
+      return;
+    }
     final ctrl = context.read<IpMacBindingController>();
-    ctrl.fetchArpList(dash.repository!, dash.session!);
-    ctrl.fetchBindingEntries(dash.repository!, dash.session!);
+    debugPrint('[IP-MAC] fetching ARP list...');
+    await ctrl.fetchArpList(dash.repository!, dash.session!);
+    debugPrint('[IP-MAC] ARP list done — count: ${ctrl.arpList.length}');
+    debugPrint('[IP-MAC] fetching binding entries...');
+    await ctrl.fetchBindingEntries(dash.repository!, dash.session!);
+    debugPrint('[IP-MAC] binding entries done — count: ${ctrl.bindingEntries.length}');
   }
 
   @override
@@ -65,14 +73,14 @@ class _IpMacBindingScreenState extends State<IpMacBindingScreen>
         ),
       ),
       body: Consumer<IpMacBindingController>(
-        builder: (_, ctrl, __) => TabBarView(
+        builder: (_, ctrl, _) => TabBarView(
           controller: _tabController,
           children: [
             _ArpListTab(ctrl: ctrl, onRefresh: _load),
             _BindingSettingsTab(ctrl: ctrl, onRefresh: _load),
           ],
-        ),
       ),
+    ),
     );
   }
 }
@@ -262,6 +270,7 @@ class _BindingSettingsTab extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
+              minimumSize: Size.zero,
             ),
           ),
         ],
@@ -343,18 +352,26 @@ class _BindingSettingsTab extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text('Add Binding Entry', style: TextStyle(color: AppColors.textPrimary)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Field(label: 'MAC Address', controller: macCtrl),
-              const SizedBox(height: 12),
-              _Field(label: 'IP Address', controller: ipCtrl),
-            ],
+        content: SizedBox(
+          // Limits the dialog width to a standard professional desktop/tablet size (e.g., 400-500)
+          // or use your specific layout multiplier (e.g., 16 * 24)
+          width: 400,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Field(label: 'MAC Address', controller: macCtrl),
+                const SizedBox(height: 12),
+                _Field(label: 'IP Address', controller: ipCtrl),
+              ],
+            ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);

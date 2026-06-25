@@ -304,7 +304,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             ),
                             Switch(
                               value: _wmmEnabled,
-                              activeColor: AppColors.primary,
+                              activeThumbColor: AppColors.primary,
                               onChanged: (val) {
                                 setState(() {
                                   _wmmEnabled = val;
@@ -332,7 +332,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             ),
                             Switch(
                               value: _shortGiEnabled,
-                              activeColor: AppColors.primary,
+                              activeThumbColor: AppColors.primary,
                               onChanged: (val) {
                                 setState(() {
                                   _shortGiEnabled = val;
@@ -360,7 +360,7 @@ class _WirelessAdvancedScreenState extends State<WirelessAdvancedScreen> {
                             ),
                             Switch(
                               value: _apIsolationEnabled,
-                              activeColor: AppColors.primary,
+                              activeThumbColor: AppColors.primary,
                               onChanged: (val) {
                                 setState(() {
                                   _apIsolationEnabled = val;

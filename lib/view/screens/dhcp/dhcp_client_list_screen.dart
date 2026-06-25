@@ -44,7 +44,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
         title: Text('DHCP Client List', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
         actions: [
           Consumer<DhcpClientListController>(
-            builder: (_, ctrl, __) => IconButton(
+            builder: (_, ctrl, _) => IconButton(
               icon: ctrl.state == AppState.loading
                   ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
                   : Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
@@ -55,7 +55,7 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
         ],
       ),
       body: Consumer<DhcpClientListController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           if (ctrl.error != null && ctrl.clients.isEmpty) {
             return Center(
@@ -123,10 +123,10 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.computer_rounded, color: AppColors.primary, size: 18),
+                child: Icon(Icons.computer_rounded, color: Colors.white, size: 18),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -141,13 +141,13 @@ class _DhcpClientListScreenState extends State<DhcpClientListScreen> {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: AppColors.online.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: AppColors.online, borderRadius: BorderRadius.circular(20)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.online, shape: BoxShape.circle)),
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
                     const SizedBox(width: 4),
-                    Text('Active', style: AppTextStyle.overline.copyWith(color: AppColors.online)),
+                    Text('Active', style: AppTextStyle.overline.copyWith(color: Colors.white)),
                   ],
                 ),
               ),

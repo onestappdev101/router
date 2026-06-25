@@ -11,7 +11,7 @@ class SettingsController extends ChangeNotifier {
   AppState _state = AppState.idle;
   String? _error;
   String? _successMessage;
-  bool _isLoading = false;
+  final bool _isLoading = false;
   bool _isSaving = false;
 
   AppState get state => _state;

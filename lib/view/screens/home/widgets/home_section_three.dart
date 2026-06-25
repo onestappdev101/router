@@ -99,7 +99,7 @@ class _FullDevicesPage extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: ctrl.connectedDevices.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (_, i) => _DeviceTile(device: ctrl.connectedDevices[i], expanded: true),
     );
   }
@@ -136,17 +136,15 @@ class _DeviceTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: (isOnline ? AppColors.primary : AppColors.textSecondary)
-                  .withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: isOnline ? AppColors.primary : AppColors.textSecondary,
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               _deviceIcon,
-              size: 20,
-              color: isOnline ? AppColors.primary : AppColors.textSecondary,
+              size: 16,
+              color: Colors.white,
             ),
           ),
           const SizedBox(width: AppSpacing.md),

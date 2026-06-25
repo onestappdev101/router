@@ -91,7 +91,7 @@ class _DmzScreenState extends State<DmzScreen> {
         title: Text('DMZ Host', style: AppTextStyle.heading3.copyWith(color: AppColors.textPrimary)),
         actions: [
           Consumer<DmzController>(
-            builder: (_, ctrl, __) => ctrl.isSaving
+            builder: (_, ctrl, _) => ctrl.isSaving
                 ? Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
@@ -104,7 +104,7 @@ class _DmzScreenState extends State<DmzScreen> {
         ],
       ),
       body: Consumer<DmzController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           return Form(
             key: _formKey,
@@ -142,7 +142,7 @@ class _DmzScreenState extends State<DmzScreen> {
                           const Spacer(),
                           Switch(
                             value: _dmzEnabled,
-                            activeColor: AppColors.primary,
+                            activeThumbColor: AppColors.primary,
                             onChanged: (val) {
                               setState(() {
                                 _dmzEnabled = val;

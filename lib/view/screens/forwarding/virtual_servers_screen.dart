@@ -142,7 +142,7 @@ class _VirtualServersScreenState extends State<VirtualServersScreen> {
         ],
       ),
       body: Consumer<VirtualServersController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           if (ctrl.error != null && ctrl.rules.isEmpty) {
             return Center(
@@ -219,13 +219,12 @@ class _VirtualServersScreenState extends State<VirtualServersScreen> {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.swap_calls_rounded, color: AppColors.primary, size: 20),
+                child: Icon(Icons.swap_calls_rounded, color: Colors.white, size: 16),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -451,7 +450,7 @@ class _VirtualServerFormDialogState extends State<VirtualServerFormDialog> {
                   const Spacer(),
                   Switch(
                     value: _enabled,
-                    activeColor: AppColors.primary,
+                    activeThumbColor: AppColors.primary,
                     onChanged: (val) => setState(() => _enabled = val),
                   ),
                 ],
@@ -466,7 +465,7 @@ class _VirtualServerFormDialogState extends State<VirtualServerFormDialog> {
           child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
         ),
         Consumer<VirtualServersController>(
-          builder: (_, ctrl, __) => ElevatedButton(
+          builder: (_, ctrl, _) => ElevatedButton(
             onPressed: ctrl.isSaving ? null : _submit,
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: ctrl.isSaving

@@ -176,7 +176,7 @@ class SidebarDrawer extends StatelessWidget {
                       iconColor: AppColors.textSecondary,
                       collapsedIconColor: AppColors.textSecondary,
                       childrenPadding: const EdgeInsets.only(left: 16),
-                      initiallyExpanded: true,
+                      initiallyExpanded: false,
                       children: [
                         _buildDrawerSubItem(
                           context: context,
@@ -243,7 +243,7 @@ class SidebarDrawer extends StatelessWidget {
                       iconColor: AppColors.textSecondary,
                       collapsedIconColor: AppColors.textSecondary,
                       childrenPadding: const EdgeInsets.only(left: 16),
-                      initiallyExpanded: true,
+                      initiallyExpanded: false,
                       children: [
                         _buildDrawerSubItem(
                           context: context,

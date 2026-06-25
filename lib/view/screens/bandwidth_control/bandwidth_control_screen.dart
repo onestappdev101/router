@@ -66,7 +66,7 @@ class _BandwidthControlScreenState extends State<BandwidthControlScreen>
         ),
       ),
       body: Consumer<BandwidthController>(
-        builder: (_, ctrl, __) => TabBarView(
+        builder: (_, ctrl, _) => TabBarView(
           controller: _tabController,
           children: [
             _SettingsTab(ctrl: ctrl, onRefresh: _load),
@@ -176,7 +176,7 @@ class _SettingsFormState extends State<_SettingsForm> {
               style: TextStyle(color: AppColors.textPrimary)),
           value: _enabled,
           onChanged: (v) => setState(() => _enabled = v),
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
         const SizedBox(height: 24),
         Text('Egress Bandwidth (Upstream — Kbps)',

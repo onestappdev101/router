@@ -72,8 +72,8 @@ class _RebootButton extends StatelessWidget {
     return ElevatedButton.icon(
       onPressed: ctrl.isRebooting ? null : () => _confirmReboot(context),
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.error.withValues(alpha: 0.12),
-        foregroundColor: AppColors.error,
+        backgroundColor: AppColors.error,
+        foregroundColor: Colors.white,
         side: BorderSide(color: AppColors.error, width: 1),
         elevation: 0,
         padding: const EdgeInsets.symmetric(vertical: 10),

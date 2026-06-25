@@ -178,7 +178,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                           Text('Status (Enabled)', style: AppTextStyle.label),
                           Switch(
                             value: _newEntryEnabled,
-                            activeColor: AppColors.primary,
+                            activeThumbColor: AppColors.primary,
                             onChanged: (val) {
                               setStateDialog(() {
                                 _newEntryEnabled = val;
@@ -372,7 +372,7 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                       ),
                       Switch(
                         value: config.enabled,
-                        activeColor: AppColors.primary,
+                        activeThumbColor: AppColors.primary,
                         onChanged: _toggleGlobalFilter,
                       ),
                     ],
@@ -487,8 +487,8 @@ class _WirelessMacFilterScreenState extends State<WirelessMacFilterScreen> {
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                         decoration: BoxDecoration(
                                           color: entry.enabled
-                                              ? AppColors.online.withOpacity(0.1)
-                                              : AppColors.offline.withOpacity(0.1),
+                                              ? AppColors.online.withValues(alpha: 0.1)
+                                              : AppColors.offline.withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(12),
                                         ),
                                         child: Text(

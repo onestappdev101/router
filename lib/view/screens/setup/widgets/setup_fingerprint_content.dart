@@ -111,7 +111,14 @@ class SetupFingerprintContent extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.fingerprint_rounded, color: AppColors.primary, size: 28),
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.fingerprint_rounded, color: Colors.white, size: 16),
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Text(
                       'Detected Signature',

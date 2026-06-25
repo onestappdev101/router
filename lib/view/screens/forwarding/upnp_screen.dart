@@ -66,7 +66,7 @@ class _UpnpScreenState extends State<UpnpScreen> {
         ],
       ),
       body: Consumer<UpnpController>(
-        builder: (_, ctrl, __) {
+        builder: (_, ctrl, _) {
           if (ctrl.state == AppState.loading) return const AppLoadingWidget();
           final config = ctrl.config ?? UpnpModel.defaults();
 
@@ -104,7 +104,7 @@ class _UpnpScreenState extends State<UpnpScreen> {
                         const Spacer(),
                         Switch(
                           value: config.enabled,
-                          activeColor: AppColors.primary,
+                          activeThumbColor: AppColors.primary,
                           onChanged: _toggleStatus,
                         ),
                       ],
@@ -167,13 +167,12 @@ class _UpnpScreenState extends State<UpnpScreen> {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.settings_ethernet_rounded, color: AppColors.primary, size: 18),
+                child: Icon(Icons.settings_ethernet_rounded, color: Colors.white, size: 16),
               ),
               const SizedBox(width: 12),
               Expanded(
